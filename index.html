@@ -1,0 +1,2354 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>铁建智合 · 数字建筑 3D 旗舰展厅</title>
+  <style>
+    :root {
+      /* Semantic Color Tokens (WCAG AA >= 4.5:1 verified) */
+      --ink: #0c1b33;
+      --ink-soft: #334a66;
+      --ink-muted: #526882;
+      --accent: #174da1;
+      --accent-hover: #0f3a80;
+      --accent-bright: #2563eb;
+      --cyan: #38bdf8;
+      --surface-bg: #eef3f8;
+      --surface-card: rgba(255, 255, 255, 0.90);
+      --surface-card-solid: #ffffff;
+      --surface-tint: rgba(23, 77, 161, 0.055);
+      --glass: rgba(255, 255, 255, 0.80);
+      --glass-strong: rgba(255, 255, 255, 0.92);
+      --glass-dark: rgba(10, 22, 42, 0.88);
+      --line: rgba(15, 31, 54, 0.10);
+      --line-strong: rgba(23, 77, 161, 0.22);
+
+      /* 8px Spacing & Radius Scale */
+      --sp-1: 4px;
+      --sp-2: 8px;
+      --sp-3: 12px;
+      --sp-4: 16px;
+      --sp-5: 24px;
+      --sp-6: 32px;
+      --sp-7: 40px;
+      --r-sm: 10px;
+      --r-md: 16px;
+      --r-lg: 22px;
+      --r-sheet: 28px;
+
+      /* Motion Tokens */
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+      --t-fast: 150ms;
+      --t-base: 240ms;
+      --t-slow: 520ms;
+      --box-scroll-p: 0;
+    }
+
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; height: 100dvh; overflow: hidden;
+      background: var(--surface-bg); color: var(--ink);
+      font: 15px/1.6 "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overscroll-behavior: none;
+    }
+    button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible {
+      outline: 3px solid var(--accent-bright);
+      outline-offset: 2px;
+    }
+    svg.ico { width: 16px; height: 16px; flex-shrink: 0; display: inline-block; vertical-align: middle; }
+
+    /* 3D Canvas Layer */
+    #canvas-wrap {
+      position: fixed; inset: 0; z-index: 1; cursor: grab; touch-action: none;
+    }
+    #canvas-wrap:active { cursor: grabbing; }
+    #canvas-wrap canvas { display: block; width: 100%; height: 100%; }
+
+    /* Top Floating Navigation HUD */
+    .hud-top {
+      position: fixed; top: 16px; left: 22px; right: 22px; z-index: 45;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      pointer-events: none;
+    }
+    .hud-top > * { pointer-events: auto; }
+
+    .brand-pill {
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 8px 16px; border-radius: 999px;
+      background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.92);
+      box-shadow: 0 8px 28px rgba(15, 31, 54, 0.10);
+      font-weight: 800; font-size: 15px; letter-spacing: 0.04em;
+    }
+    .brand-dot {
+      width: 9px; height: 9px; border-radius: 2px;
+      background: linear-gradient(135deg, #174da1, #38bdf8); transform: rotate(45deg);
+    }
+    .brand-pill small { font-weight: 500; font-size: 12px; color: var(--ink-soft); }
+
+    .cam-bar {
+      display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 999px;
+      background: var(--glass); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.92);
+      box-shadow: 0 8px 28px rgba(15, 31, 54, 0.10);
+      overflow-x: auto; max-width: 100%;
+    }
+    .cam-btn {
+      padding: 6px 13px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      color: var(--ink-soft); white-space: nowrap; transition: background var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
+    }
+    .cam-btn:hover { color: var(--ink); background: rgba(255,255,255,0.78); }
+    .cam-btn.is-active { background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(23, 77, 161, 0.28); }
+
+    .perf-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      color: var(--ink-soft); background: var(--glass);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.94);
+      box-shadow: 0 8px 24px rgba(15, 31, 54, 0.10), inset 0 1px 0 rgba(255,255,255,0.95);
+      white-space: nowrap; transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast);
+    }
+    .perf-pill:hover { color: var(--accent); border-color: rgba(23, 77, 161, 0.35); background: rgba(255,255,255,0.94); }
+    .perf-pill .perf-dot { width: 7px; height: 7px; border-radius: 50%; background: #10b981; box-shadow: 0 0 8px rgba(16, 185, 129, 0.55); }
+    .perf-pill[data-tier="balanced"] .perf-dot { background: #2563eb; box-shadow: 0 0 8px rgba(37, 99, 235, 0.45); }
+    .perf-pill[data-tier="eco"] .perf-dot { background: #f59e0b; box-shadow: 0 0 8px rgba(245, 158, 11, 0.45); }
+
+    #btn-top-3d {
+      display: none; align-items: center; gap: 6px;
+      padding: 8px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      background: var(--accent); color: #fff;
+      box-shadow: 0 8px 24px rgba(23, 77, 161, 0.34);
+      border: 1px solid rgba(255,255,255,0.28);
+      transition: transform var(--t-fast), background var(--t-fast);
+    }
+    #btn-top-3d:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    body.is-story-deep #btn-top-3d { display: inline-flex; }
+
+    /* 3D Hotspots */
+    #hotspots { position: fixed; inset: 0; z-index: 10; pointer-events: none; }
+    .hotspot {
+      position: absolute; left: var(--x, 50%); top: var(--y, 50%);
+      transform: translate(-50%, -100%); pointer-events: auto;
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 7px 13px 7px 9px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.92); backdrop-filter: blur(12px);
+      border: 1px solid rgba(23, 77, 161, 0.26);
+      box-shadow: 0 10px 26px rgba(10, 22, 42, 0.14);
+      white-space: nowrap; transition: opacity var(--t-base), transform var(--t-fast);
+    }
+    .hotspot:hover { transform: translate(-50%, calc(-100% - 3px)) scale(1.03); background: #fff; border-color: var(--accent); }
+    .hotspot.is-hidden { opacity: 0; pointer-events: none; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--accent-bright); position: relative; flex-shrink: 0; }
+    .dot::after {
+      content: ""; position: absolute; inset: -5px; border-radius: 50%;
+      border: 2px solid rgba(37, 99, 235, 0.45); animation: pulse 2s infinite;
+    }
+    @keyframes pulse { 0% { transform: scale(0.8); opacity: 0.9; } 100% { transform: scale(1.9); opacity: 0; } }
+    .hotspot strong { display: block; font-size: 12.5px; line-height: 1.2; }
+    .hotspot span { display: block; font-size: 12px; color: var(--ink-soft); }
+
+    /* Left Frosted-Glass 3D Configurator Panel */
+    .focus-panel {
+      position: fixed; left: 26px; top: 50%;
+      width: min(328px, calc(100vw - 44px)); max-height: calc(100vh - 118px);
+      z-index: 30;
+      display: flex; flex-direction: column; border-radius: var(--r-lg);
+      background: rgba(255, 255, 255, 0.76);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      box-shadow: 0 24px 58px rgba(10, 24, 46, 0.13), inset 0 1px 0 rgba(255,255,255,0.9);
+      overflow: hidden;
+      transform: translate(calc(var(--box-scroll-p) * -42px), -50%);
+      opacity: calc(1 - var(--box-scroll-p) * 1.85);
+      transition: opacity var(--t-base), transform 350ms var(--ease-out);
+    }
+    .focus-panel.is-closed { transform: translate(-32px, -50%); opacity: 0; pointer-events: none; }
+    body.is-story-deep .focus-panel { pointer-events: none; }
+
+    .panel-head {
+      padding: 20px 20px 12px;
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 10px;
+    }
+    .eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.06em; color: var(--ink-soft); margin-bottom: 4px; }
+    .panel-head h2 { margin: 0; font-size: 21px; font-weight: 900; line-height: 1.24; letter-spacing: -0.02em; color: var(--ink); }
+    .panel-body { padding: 4px 16px 12px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 9px; }
+    .panel-foot { padding: 12px 14px 15px; display: flex; gap: 6px; justify-content: space-between; }
+
+    .box-switcher { display: flex; flex-direction: column; gap: 8px; }
+    .box-card-btn {
+      width: 100%; text-align: left;
+      display: flex; align-items: center; gap: 11px;
+      padding: 7px 12px 7px 8px; border-radius: 13px;
+      background: rgba(255, 255, 255, 0.82);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 3px 10px rgba(15, 31, 54, 0.05);
+      transition: background var(--t-fast), border-color var(--t-fast), transform 220ms var(--ease-out), box-shadow 220ms var(--ease-out);
+    }
+    .box-card-btn:hover {
+      background: #fff; border-color: rgba(23, 77, 161, 0.32);
+      transform: translateX(3px); box-shadow: 0 8px 20px rgba(15, 31, 54, 0.09);
+    }
+    .box-card-btn.is-active {
+      background: linear-gradient(135deg, #154ba1 0%, #2463cc 100%);
+      border-color: rgba(147, 197, 253, 0.55); color: #fff;
+      box-shadow: 0 10px 26px rgba(23, 77, 161, 0.36);
+      transform: translateX(3px);
+    }
+    .box-thumb {
+      width: 58px; height: 36px; border-radius: 8px; flex-shrink: 0;
+      object-fit: cover; background: #dce4ef;
+      border: 1px solid rgba(15, 31, 54, 0.08);
+    }
+    .box-card-btn.is-active .box-thumb { border-color: rgba(255, 255, 255, 0.45); }
+    .box-meta { min-width: 0; flex: 1; }
+    .box-meta strong { display: block; font-size: 13px; font-weight: 700; line-height: 1.25; }
+    .box-indicator {
+      width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+      background: transparent; transition: all var(--t-fast);
+    }
+    .box-card-btn.is-active .box-indicator {
+      background: #fff; box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.45), 0 0 12px #7dd3fc;
+    }
+
+    .pill-act {
+      flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: 36px; padding: 0 8px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; white-space: nowrap;
+      background: rgba(255, 255, 255, 0.90); color: var(--ink);
+      border: 1px solid rgba(15, 31, 54, 0.12);
+      box-shadow: 0 2px 8px rgba(15, 31, 54, 0.05);
+      transition: background var(--t-fast), border-color var(--t-fast), color var(--t-fast);
+    }
+    .pill-act:hover { background: #fff; border-color: var(--accent); color: var(--accent); }
+    .pill-act.is-active { background: #0f1e38; border-color: #38bdf8; color: #7dd3fc; box-shadow: 0 4px 14px rgba(15, 30, 56, 0.28); }
+    .pill-act svg { width: 14px; height: 14px; flex-shrink: 0; }
+
+    #drag-360-hint {
+      position: fixed; right: 44px; top: 50%; z-index: 16; pointer-events: none;
+      transform: translateY(-50%);
+      display: none; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.88); backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 8px 24px rgba(15, 31, 54, 0.12);
+      font-size: 12px; font-weight: 700; color: var(--ink);
+      opacity: calc(1 - var(--box-scroll-p) * 3.0);
+    }
+    body.is-box-mode #drag-360-hint, body.is-table-mode #drag-360-hint { display: inline-flex; }
+    .spec-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 10px; border-radius: 8px;
+      background: rgba(23, 77, 161, 0.08); border: 1px solid rgba(23, 77, 161, 0.16);
+      font-size: 12px; font-weight: 700; color: var(--accent); letter-spacing: 0.01em;
+    }
+
+    .chip-grid { display: flex; flex-wrap: wrap; gap: 6px; }
+    .chip {
+      padding: 6px 10px; border-radius: 8px; font-size: 12px; font-weight: 600;
+      background: rgba(255,255,255,0.90); border: 1px solid var(--line); transition: all var(--t-fast);
+    }
+    .chip:hover { border-color: var(--accent); color: var(--accent); }
+    .chip.is-active { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: 34px; padding: 0 12px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      background: rgba(255,255,255,0.90); border: 1px solid var(--line); transition: all var(--t-fast);
+    }
+    .btn:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-primary:hover { background: var(--accent-hover); color: #fff; }
+
+    .info-card {
+      padding: 10px 12px; border-radius: 12px;
+      background: var(--surface-tint); border: 1px solid rgba(23, 77, 161, 0.14);
+      font-size: 12.5px; color: var(--ink-soft); line-height: 1.55;
+    }
+    .info-card strong { color: var(--ink); display: block; margin-bottom: 2px; font-size: 13px; }
+    .info-card p { margin: 0; }
+    .seg-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 3px; border-radius: 10px; background: rgba(15,31,54,0.06); }
+    .seg-tab { padding: 6px 8px; border-radius: 8px; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+    .seg-tab.is-active { background: #fff; color: var(--accent); box-shadow: 0 2px 8px rgba(15,31,54,0.08); }
+
+    /* Assembly Stage Pill */
+    #asm-stage-pill {
+      position: fixed; left: 50%; top: 72px; transform: translate(-50%, -8px); z-index: 34;
+      display: inline-flex; align-items: center; gap: 10px;
+      padding: 7px 16px; border-radius: 999px;
+      background: rgba(11, 24, 46, 0.86); color: #f0f7ff;
+      backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(125, 211, 252, 0.38);
+      box-shadow: 0 12px 32px rgba(9, 21, 41, 0.24);
+      font-size: 12px; font-weight: 700; letter-spacing: 0.02em;
+      pointer-events: none; opacity: 0; transition: opacity 220ms, transform 220ms;
+      white-space: nowrap;
+    }
+    #asm-stage-pill.is-show { opacity: 1; transform: translate(-50%, 0); }
+    .asm-dot { width: 7px; height: 7px; border-radius: 50%; background: #38bdf8; box-shadow: 0 0 10px #38bdf8; flex-shrink: 0; }
+    .asm-bar { width: 54px; height: 4px; border-radius: 99px; background: rgba(255,255,255,0.2); overflow: hidden; }
+    .asm-bar i { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #93c5fd); border-radius: 99px; }
+
+    .hud-bottom {
+      position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); z-index: 15;
+      padding: 8px 18px; border-radius: 999px;
+      background: var(--glass-dark); color: rgba(255,255,255,0.94);
+      backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.18);
+      font-size: 12.5px; white-space: nowrap; pointer-events: none;
+    }
+    body.is-box-mode .hud-bottom, body.is-sb-story-mode .hud-bottom, body.is-prod-story-mode .hud-bottom { opacity: 0; }
+
+    #scroll-cue-wrap {
+      position: fixed; left: 50%; bottom: 18px; z-index: 32;
+      transform: translate(-50%, calc(var(--box-scroll-p) * 32px));
+      opacity: calc(1 - var(--box-scroll-p) * 3.0);
+      display: none; flex-direction: column; align-items: center; gap: 4px;
+    }
+    body.is-box-mode #scroll-cue-wrap, body.is-sb-story-mode #scroll-cue-wrap, body.is-prod-story-mode #scroll-cue-wrap { display: flex; }
+    body.is-story-deep #scroll-cue-wrap { pointer-events: none; }
+    #scroll-cue {
+      display: inline-flex; align-items: center; gap: 8px;
+      min-height: 44px; padding: 0 22px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.90); backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+      box-shadow: 0 10px 30px rgba(15, 31, 54, 0.14);
+      color: var(--ink); font-size: 13px; font-weight: 700; letter-spacing: 0.01em;
+      transition: background var(--t-fast), color var(--t-fast), box-shadow var(--t-fast);
+    }
+    #scroll-cue:hover { background: #fff; color: var(--accent); box-shadow: 0 12px 34px rgba(23, 77, 161, 0.22); }
+    .cue-chev { color: var(--accent); animation: floatDown 1.7s ease-in-out infinite; display: flex; }
+    @keyframes floatDown { 0%, 100% { transform: translateY(0); opacity: 0.55; } 50% { transform: translateY(4px); opacity: 1; } }
+
+    /* =====================================================================
+       UNIFIED PRODUCT DETAIL SHEETS (BOX + SITEBUDDY + 17 BROCHURE PRODUCTS)
+       Persistent 26vh Live 3D Showroom + 6-Section Editorial Detail Sheet
+       ===================================================================== */
+    #box-story-scroll, #sb-story-scroll, #prod-story-scroll {
+      position: fixed;
+      top: 26vh; left: 0; right: 0; bottom: 0;
+      z-index: 22;
+      overflow-y: auto; overflow-x: hidden;
+      pointer-events: none;
+      display: none;
+      border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+    }
+    body.is-box-mode #box-story-scroll { display: block; }
+    body.is-sb-story-mode #sb-story-scroll { display: block; }
+    body.is-prod-story-mode #prod-story-scroll { display: block; }
+    .story-3d-spacer { height: 74vh; width: 100%; pointer-events: none; }
+
+    .story-sheet {
+      position: relative; z-index: 24; pointer-events: auto;
+      border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+      background: linear-gradient(180deg, rgba(244, 248, 253, 0.82) 0%, rgba(239, 244, 251, 0.92) 22%, rgba(236, 242, 249, 0.96) 100%);
+      backdrop-filter: blur(28px) saturate(165%);
+      -webkit-backdrop-filter: blur(28px) saturate(165%);
+      border-top: 1.5px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 -22px 60px rgba(10, 24, 48, 0.14);
+      padding: 0 28px 80px;
+    }
+
+    /* Sticky Glass Sub-Navigation Bar */
+    .story-subnav-wrap {
+      position: sticky; top: 0; z-index: 30;
+      margin: 0 -28px var(--sp-5);
+      padding: 12px 28px 12px;
+      background: rgba(244, 248, 253, 0.86);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border-bottom: 1px solid rgba(15, 31, 54, 0.08);
+    }
+    .sheet-grab-bar {
+      width: 44px; height: 4px; border-radius: 99px; margin: 0 auto 10px;
+      background: rgba(15, 31, 54, 0.22);
+    }
+    .story-subnav {
+      max-width: 1180px; margin: 0 auto;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .live-box-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 14px; border-radius: 999px; min-height: 36px;
+      background: #fff; border: 1px solid var(--line-strong);
+      box-shadow: 0 3px 12px rgba(23, 77, 161, 0.08);
+      font-size: 12.5px; font-weight: 700; color: var(--ink);
+      transition: border-color var(--t-fast), box-shadow var(--t-fast);
+    }
+    .live-box-pill:hover { border-color: var(--accent); box-shadow: 0 6px 16px rgba(23, 77, 161, 0.14); }
+    .live-dot {
+      width: 8px; height: 8px; border-radius: 50%; background: var(--accent-bright);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18); flex-shrink: 0;
+    }
+    .live-box-pill em { font-style: normal; font-size: 12px; font-weight: 600; color: var(--accent); margin-left: 2px; }
+
+    .subnav-links {
+      display: flex; align-items: center; gap: 4px;
+      overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none;
+    }
+    .subnav-links::-webkit-scrollbar { display: none; }
+    .subnav-btn {
+      padding: 7px 14px; border-radius: 999px; min-height: 36px;
+      font-size: 12.5px; font-weight: 700; color: var(--ink-soft); white-space: nowrap;
+      transition: background var(--t-fast), color var(--t-fast);
+    }
+    .subnav-btn:hover { color: var(--ink); background: rgba(255, 255, 255, 0.85); }
+    .subnav-btn.is-active { background: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(23, 77, 161, 0.25); }
+
+    .story-inner {
+      max-width: 1180px; margin: 0 auto;
+      display: flex; flex-direction: column; gap: var(--sp-7);
+    }
+    .story-section { scroll-margin-top: 92px; }
+
+    .reveal {
+      opacity: 0; transform: translateY(20px);
+      transition: opacity var(--t-slow) var(--ease-out), transform var(--t-slow) var(--ease-out);
+    }
+    .reveal.is-in { opacity: 1; transform: translateY(0); }
+
+    /* Shared Section Header */
+    .sec-head {
+      display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
+      margin-bottom: var(--sp-4); flex-wrap: wrap;
+    }
+    .sec-kicker {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 12px; font-weight: 800; letter-spacing: 0.10em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 6px;
+    }
+    .sec-kicker::before {
+      content: ""; width: 4px; height: 14px; border-radius: 2px; background: var(--accent);
+    }
+    .sec-head h2 {
+      margin: 0; font-size: clamp(22px, 2.4vw, 28px); font-weight: 900;
+      letter-spacing: -0.02em; line-height: 1.25; color: var(--ink);
+    }
+    .sec-sub-pill {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 6px 14px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.90); border: 1px solid var(--line);
+      font-size: 12.5px; font-weight: 700; color: var(--ink-soft);
+    }
+
+    .glass-card {
+      background: var(--surface-card);
+      border-radius: var(--r-lg); padding: var(--sp-5);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 14px 36px rgba(15, 31, 54, 0.065);
+    }
+
+    /* =====================================================================
+       SECTION 1: HERO + BILINGUAL TRAITS + 5-COLUMN KPI STRIP
+       ===================================================================== */
+    .hero-top {
+      display: grid; grid-template-columns: 1.45fr 1fr; gap: var(--sp-5); align-items: end;
+      margin-bottom: var(--sp-5);
+    }
+    .hero-copy h1 {
+      margin: 0 0 14px;
+      font-size: clamp(26px, 3.1vw, 38px); font-weight: 900;
+      line-height: 1.24; letter-spacing: -0.025em; color: var(--ink);
+    }
+    .hero-lead {
+      margin: 0; max-width: 64ch;
+      font-size: 14.5px; line-height: 1.72; color: var(--ink-soft);
+    }
+    .traits-grid {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px;
+    }
+    .trait-card {
+      display: flex; align-items: center; gap: 11px;
+      padding: 12px 14px; border-radius: var(--r-md);
+      background: rgba(255, 255, 255, 0.90);
+      border: 1px solid rgba(255, 255, 255, 0.98);
+      box-shadow: 0 6px 18px rgba(15, 31, 54, 0.05);
+    }
+    .trait-ico {
+      width: 34px; height: 34px; border-radius: 10px; flex-shrink: 0;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(23, 77, 161, 0.09); color: var(--accent);
+    }
+    .trait-card strong { display: block; font-size: 14px; font-weight: 800; color: var(--ink); line-height: 1.2; }
+    .trait-card span { display: block; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; color: var(--ink-muted); margin-top: 2px; }
+
+    .kpi-strip {
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      border-radius: 18px; overflow: hidden;
+      background: linear-gradient(100deg, #103b84 0%, #1851b0 52%, #114191 100%);
+      padding: 5px;
+      box-shadow: 0 18px 40px rgba(16, 59, 132, 0.28);
+    }
+    .kpi-inner-frame {
+      grid-column: 1 / -1;
+      display: grid; grid-template-columns: repeat(5, 1fr);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 13px;
+    }
+    .kpi-cell { padding: 18px 12px; text-align: center; color: #fff; position: relative; }
+    .kpi-cell + .kpi-cell::before {
+      content: ""; position: absolute; left: 0; top: 20%; bottom: 20%; width: 1px;
+      background: rgba(255, 255, 255, 0.24);
+    }
+    .kpi-num { font-size: clamp(24px, 2.5vw, 32px); font-weight: 900; line-height: 1.15; letter-spacing: -0.02em; }
+    .kpi-label { font-size: 12.5px; color: rgba(235, 245, 255, 0.94); margin-top: 5px; font-weight: 600; }
+
+    /* =====================================================================
+       SECTION 2: WHY CHOOSE BOX (COMPARISON TABLE + CAPSULE SHOWCASE)
+       ===================================================================== */
+    .why-grid { display: grid; grid-template-columns: 1.48fr 1fr; gap: 18px; align-items: stretch; }
+    .cmp-card { padding: 0; overflow: hidden; }
+    .cmp-table { width: 100%; border-collapse: collapse; font-size: 13.5px; height: 100%; }
+    .cmp-table th {
+      text-align: left; padding: 14px 16px; font-size: 13px; font-weight: 800;
+      border-bottom: 1px solid var(--line);
+    }
+    .cmp-table th.th-dim { width: 94px; background: #f6f9fd; color: var(--ink-soft); }
+    .cmp-table th.th-old { background: #f8fafc; color: var(--ink-muted); }
+    .cmp-table th.th-new { background: var(--accent); color: #fff; }
+    .cmp-table td {
+      padding: 15px 16px; border-bottom: 1px solid rgba(15, 31, 54, 0.07);
+      vertical-align: top; line-height: 1.55;
+    }
+    .cmp-table tr:last-child td { border-bottom: 0; }
+    .cmp-dim { font-weight: 800; color: var(--ink); background: #fafcff; white-space: nowrap; }
+    .cmp-old { color: var(--ink-muted); background: #fff; }
+    .cmp-new {
+      color: var(--ink); font-weight: 600;
+      background: rgba(23, 77, 161, 0.045);
+      border-left: 2px solid rgba(23, 77, 161, 0.14);
+    }
+    .cmp-new-inner { display: flex; align-items: flex-start; gap: 8px; }
+    .cmp-new-inner svg { color: var(--accent); margin-top: 3px; }
+
+    .capsule-card {
+      padding: 0; overflow: hidden; display: flex; flex-direction: column;
+      background: #fff;
+    }
+    .capsule-media { position: relative; flex: 1; min-height: 240px; overflow: hidden; background: #dbe6f3; }
+    .capsule-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .capsule-badge {
+      position: absolute; top: 14px; left: 14px;
+      padding: 5px 12px; border-radius: 999px;
+      background: rgba(12, 27, 51, 0.78); backdrop-filter: blur(10px);
+      color: #fff; font-size: 12px; font-weight: 700;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+    }
+    .capsule-body {
+      padding: 18px 20px; display: flex; flex-direction: column; gap: 10px;
+      background: linear-gradient(180deg, #ffffff 0%, #f5f9ff 100%);
+    }
+    .capsule-body strong { font-size: 16px; font-weight: 900; color: var(--ink); }
+    .capsule-body p { margin: 0; font-size: 13px; color: var(--ink-soft); line-height: 1.6; }
+    .capsule-actions { display: flex; gap: 8px; margin-top: 2px; }
+    .capsule-act-btn {
+      display: inline-flex; align-items: center; gap: 6px;
+      min-height: 38px; padding: 0 14px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 700;
+      background: rgba(23, 77, 161, 0.08); color: var(--accent);
+      border: 1px solid rgba(23, 77, 161, 0.18);
+      transition: background var(--t-fast), color var(--t-fast);
+    }
+    .capsule-act-btn:hover { background: var(--accent); color: #fff; }
+
+    /* =====================================================================
+       SECTION 3: 5 STANDARD BOX VARIANTS (COMPLETE MATRIX + 3D SYNC)
+       ===================================================================== */
+    .where-strip {
+      display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 12px 16px; border-radius: var(--r-md); margin-bottom: var(--sp-4);
+      background: rgba(255, 255, 255, 0.86); border: 1px solid rgba(23, 77, 161, 0.14);
+    }
+    .where-label {
+      font-size: 12.5px; font-weight: 800; color: var(--accent);
+      display: inline-flex; align-items: center; gap: 6px; padding-right: 6px;
+    }
+    .where-tag {
+      padding: 4px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 600;
+      background: var(--surface-tint); color: var(--ink);
+      border: 1px solid rgba(23, 77, 161, 0.12);
+    }
+
+    /* 6-Column Grid: Row 1 = 3 cards (span 2 each), Row 2 = 2 wider cards (span 3 each) -> zero orphan slot */
+    .variants-grid {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 16px;
+    }
+    .variant-card {
+      grid-column: span 2;
+      text-align: left; display: flex; flex-direction: column;
+      border-radius: var(--r-lg); overflow: hidden;
+      background: #fff; border: 1.5px solid rgba(15, 31, 54, 0.09);
+      box-shadow: 0 10px 28px rgba(15, 31, 54, 0.06);
+      transition: transform var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out), border-color var(--t-fast);
+    }
+    .variant-card:nth-child(4), .variant-card:nth-child(5) { grid-column: span 3; }
+    .variant-card:hover {
+      transform: translateY(-3px);
+      border-color: rgba(23, 77, 161, 0.42);
+      box-shadow: 0 16px 38px rgba(23, 77, 161, 0.14);
+    }
+    .variant-card.is-active {
+      border-color: var(--accent-bright);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.18), 0 18px 40px rgba(23, 77, 161, 0.18);
+    }
+
+    .vc-media {
+      position: relative; width: 100%; aspect-ratio: 16 / 9.5; overflow: hidden;
+      background: #dbe4ef;
+    }
+    .variant-card:nth-child(4) .vc-media,
+    .variant-card:nth-child(5) .vc-media { aspect-ratio: 16 / 8; }
+    .vc-media img {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+      transition: transform 420ms var(--ease-out);
+    }
+    .variant-card:hover .vc-media img { transform: scale(1.03); }
+    .vc-code {
+      position: absolute; top: 12px; left: 12px;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(12, 27, 51, 0.80); backdrop-filter: blur(8px);
+      color: #fff; font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+    }
+    .vc-live {
+      position: absolute; top: 12px; right: 12px;
+      display: none; align-items: center; gap: 6px;
+      padding: 4px 11px; border-radius: 999px;
+      background: var(--accent); color: #fff;
+      font-size: 12px; font-weight: 700;
+      box-shadow: 0 4px 14px rgba(23, 77, 161, 0.40);
+    }
+    .variant-card.is-active .vc-live { display: inline-flex; }
+    .vc-live i { width: 6px; height: 6px; border-radius: 50%; background: #7dd3fc; display: block; }
+
+    .vc-body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+    .vc-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .vc-title-row h3 { margin: 0; font-size: 17px; font-weight: 900; color: var(--ink); }
+    .vc-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+    .vc-tag {
+      padding: 3px 9px; border-radius: 6px; font-size: 12px; font-weight: 700;
+      background: rgba(23, 77, 161, 0.075); color: var(--accent);
+    }
+    .vc-desc { margin: 0; font-size: 13px; color: var(--ink-soft); line-height: 1.6; flex: 1; }
+    .vc-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      padding-top: 10px; border-top: 1px solid rgba(15, 31, 54, 0.07);
+      font-size: 12px; font-weight: 700; color: var(--accent);
+    }
+    .variant-card.is-active .vc-foot { color: var(--accent-bright); }
+
+    /* =====================================================================
+       SECTION 4: DUAL FEATURE CARDS (CUSTOMIZED CONTROL CENTER + NIGHT MODE)
+       ===================================================================== */
+    .special-grid { display: grid; grid-template-columns: 1.18fr 1fr; gap: 18px; align-items: stretch; }
+
+    .custom-card {
+      position: relative; overflow: hidden; border-radius: var(--r-lg);
+      background: linear-gradient(135deg, #0b2452 0%, #15499e 58%, #1c5ec2 100%);
+      color: #fff; padding: var(--sp-5);
+      display: grid; grid-template-columns: 1fr 1.12fr; gap: 18px; align-items: center;
+      box-shadow: 0 20px 44px rgba(11, 36, 82, 0.24);
+      border: 1px solid rgba(147, 197, 253, 0.28);
+    }
+    .custom-copy { display: flex; flex-direction: column; gap: 12px; }
+    .custom-eyebrow { font-size: 12px; font-weight: 700; letter-spacing: 0.12em; color: #93c5fd; text-transform: uppercase; }
+    .custom-copy h3 { margin: 0; font-size: 22px; font-weight: 900; line-height: 1.25; }
+    .custom-badge {
+      align-self: flex-start;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 5px 13px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16); border: 1px solid rgba(255, 255, 255, 0.34);
+      font-size: 12px; font-weight: 700; color: #fff;
+    }
+    .custom-copy p { margin: 0; font-size: 13.5px; line-height: 1.65; color: rgba(235, 245, 255, 0.92); }
+    .custom-media {
+      border-radius: 14px; overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 14px 32px rgba(5, 16, 38, 0.36);
+      background: #0d2a5c;
+    }
+    .custom-media img { width: 100%; height: 220px; object-fit: cover; display: block; }
+
+    .night-card {
+      position: relative; overflow: hidden; border-radius: var(--r-lg);
+      background: linear-gradient(150deg, #061021 0%, #0e2040 100%);
+      color: #fff; padding: var(--sp-5);
+      display: flex; flex-direction: column; justify-content: space-between; gap: 14px;
+      box-shadow: 0 20px 44px rgba(6, 16, 33, 0.28);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+    .night-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+    .night-head h3 { margin: 4px 0 0; font-size: 20px; font-weight: 900; }
+    .night-head p { margin: 4px 0 0; font-size: 13px; color: rgba(203, 227, 255, 0.88); }
+    .night-media {
+      border-radius: 14px; overflow: hidden;
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      box-shadow: 0 0 28px rgba(56, 189, 248, 0.22);
+    }
+    .night-media img { width: 100%; height: 158px; object-fit: cover; object-position: center 38%; display: block; }
+    .night-toggle-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; min-height: 44px; padding: 0 18px; border-radius: 12px;
+      background: rgba(56, 189, 248, 0.16); color: #e0f2fe;
+      border: 1px solid rgba(56, 189, 248, 0.48);
+      font-size: 13.5px; font-weight: 700;
+      transition: background var(--t-fast), border-color var(--t-fast), transform var(--t-fast);
+    }
+    .night-toggle-btn:hover { background: rgba(56, 189, 248, 0.26); border-color: #7dd3fc; transform: translateY(-1px); }
+    .night-toggle-btn[aria-pressed="true"] {
+      background: linear-gradient(90deg, #0284c7, #2563eb); color: #fff; border-color: #7dd3fc;
+    }
+
+    /* =====================================================================
+       SECTION 5: PROJECT DELIVERY CASES (3 ENDORSEMENTS + 4 PHOTO CARDS)
+       ===================================================================== */
+    .cases-proof-list {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px;
+      margin-bottom: var(--sp-4);
+    }
+    .proof-item {
+      display: flex; align-items: flex-start; gap: 9px;
+      padding: 12px 14px; border-radius: 12px;
+      background: rgba(23, 77, 161, 0.055);
+      border: 1px solid rgba(23, 77, 161, 0.12);
+      font-size: 13px; font-weight: 600; color: var(--ink); line-height: 1.5;
+    }
+    .proof-item svg { color: var(--accent); margin-top: 2px; }
+
+    .cases-photo-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .case-photo-card {
+      border-radius: 14px; overflow: hidden; background: #fff;
+      border: 1px solid rgba(15, 31, 54, 0.09);
+      box-shadow: 0 6px 18px rgba(15, 31, 54, 0.055);
+      transition: transform var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out);
+    }
+    .case-photo-card:hover { transform: translateY(-3px); box-shadow: 0 14px 28px rgba(15, 31, 54, 0.10); }
+    .case-photo-card img { width: 100%; aspect-ratio: 16 / 10; object-fit: cover; display: block; }
+    .case-photo-cap {
+      padding: 10px 12px; display: flex; align-items: center; justify-content: space-between; gap: 6px;
+    }
+    .case-photo-cap strong { font-size: 13.5px; font-weight: 800; color: var(--ink); }
+    .case-photo-cap span { font-size: 12px; font-weight: 700; color: var(--accent); }
+
+    /* =====================================================================
+       SECTION 6: SERVICE GUARANTEE (01-04 REAL PHOTO FLOW + 6 COMMITMENTS)
+       ===================================================================== */
+    .service-grid { display: grid; grid-template-columns: 1.35fr 1fr; gap: 18px; align-items: stretch; }
+    .turnaround-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+      margin-top: 6px;
+    }
+    .turn-step {
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .turn-step-head {
+      display: flex; align-items: center; gap: 7px;
+    }
+    .turn-num {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 26px; height: 26px; border-radius: 8px;
+      background: var(--accent); color: #fff;
+      font-size: 12px; font-weight: 800; flex-shrink: 0;
+    }
+    .turn-step-head strong { font-size: 14px; font-weight: 800; color: var(--ink); }
+    .turn-photo {
+      border-radius: 12px; overflow: hidden;
+      border: 1px solid rgba(15, 31, 54, 0.10);
+      background: #dce5f0; aspect-ratio: 1 / 1;
+    }
+    .turn-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .turn-desc { margin: 0; font-size: 12px; color: var(--ink-muted); line-height: 1.45; }
+
+    .commit-card {
+      border-radius: var(--r-lg); padding: var(--sp-5);
+      background: linear-gradient(155deg, #0b1f42 0%, #143a7a 100%);
+      color: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      box-shadow: 0 18px 40px rgba(11, 31, 66, 0.24);
+      border: 1px solid rgba(147, 197, 253, 0.22);
+    }
+    .commit-head h3 { margin: 0; font-size: 18px; font-weight: 900; }
+    .commit-head p { margin: 4px 0 0; font-size: 12.5px; color: rgba(214, 232, 255, 0.86); }
+    .commit-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .commit-pill {
+      display: flex; align-items: center; gap: 8px;
+      padding: 11px 12px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 13px; font-weight: 700; color: #fff;
+    }
+    .commit-pill svg { color: #7dd3fc; }
+
+    .commit-foot-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      width: 100%; min-height: 44px; border-radius: 12px;
+      background: #fff; color: var(--accent);
+      font-size: 13px; font-weight: 800;
+      transition: transform var(--t-fast), box-shadow var(--t-fast);
+    }
+    .commit-foot-btn:hover { transform: translateY(-1px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.20); }
+
+    /* Mobile Header Helpers */
+    #btn-mobile-story {
+      display: none; align-items: center; gap: 4px;
+      height: 32px; padding: 0 12px; border-radius: 999px;
+      font-size: 12px; font-weight: 700; white-space: nowrap;
+      background: linear-gradient(135deg, #154ba1, #2563eb); color: #fff;
+      box-shadow: 0 6px 16px rgba(23, 77, 161, 0.30);
+    }
+    .hud-right { display: flex; align-items: center; gap: 8px; }
+    .title-sep { display: none; }
+
+    /* =====================================================================
+       SITEBUDDY DETAIL SHEET EXTENSIONS (P37-P39 BENTO SYSTEM)
+       ===================================================================== */
+    .sb-domains-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+      margin-bottom: var(--sp-4);
+    }
+    .sb-domain-card {
+      padding: 16px 18px; border-radius: var(--r-md);
+      background: rgba(255, 255, 255, 0.92); border: 1px solid rgba(15, 31, 54, 0.08);
+      box-shadow: 0 6px 18px rgba(15, 31, 54, 0.045);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .sb-domain-num {
+      font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: var(--accent);
+    }
+    .sb-domain-card strong { font-size: 15.5px; font-weight: 900; color: var(--ink); }
+    .sb-domain-card p { margin: 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+
+    .sb-hw-grid {
+      display: grid; grid-template-columns: 1.25fr 1fr; gap: 18px; align-items: stretch;
+    }
+    .sb-edge-card {
+      border-radius: var(--r-lg); padding: var(--sp-5);
+      background: linear-gradient(145deg, #0b234d 0%, #16489a 62%, #1d5bc0 100%);
+      color: #fff; display: flex; flex-direction: column; justify-content: space-between; gap: 16px;
+      box-shadow: 0 20px 44px rgba(11, 35, 77, 0.24);
+      border: 1px solid rgba(147, 197, 253, 0.26);
+    }
+    .sb-edge-card h3 { margin: 4px 0 6px; font-size: 22px; font-weight: 900; }
+    .sb-edge-card p { margin: 0; font-size: 13.5px; line-height: 1.65; color: rgba(235, 245, 255, 0.92); }
+    .sb-cap-pills { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .sb-cap-pill {
+      padding: 10px 12px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.11); border: 1px solid rgba(255, 255, 255, 0.20);
+      font-size: 12.5px; font-weight: 700; color: #fff;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .sb-cap-pill svg { color: #7dd3fc; }
+
+    .sb-terminals-stack { display: grid; grid-template-rows: 1fr 1fr; gap: 14px; }
+    .sb-term-card {
+      padding: 20px 22px; border-radius: var(--r-lg);
+      background: #fff; border: 1px solid rgba(15, 31, 54, 0.09);
+      box-shadow: 0 10px 26px rgba(15, 31, 54, 0.055);
+      display: flex; flex-direction: column; justify-content: center; gap: 8px;
+    }
+    .sb-term-badge {
+      align-self: flex-start; padding: 4px 10px; border-radius: 999px;
+      background: rgba(23, 77, 161, 0.09); color: var(--accent);
+      font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+    }
+    .sb-term-card h3 { margin: 0; font-size: 19px; font-weight: 900; color: var(--ink); }
+    .sb-term-tagline { font-size: 14px; font-weight: 800; color: var(--accent); }
+    .sb-term-card p { margin: 0; font-size: 13px; color: var(--ink-soft); line-height: 1.55; }
+
+    .sb-filter-bar {
+      display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: var(--sp-4);
+    }
+    .sb-filter-btn {
+      padding: 7px 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      background: rgba(255, 255, 255, 0.90); color: var(--ink-soft);
+      border: 1px solid var(--line); transition: all var(--t-fast);
+    }
+    .sb-filter-btn:hover { color: var(--accent); border-color: var(--accent); }
+    .sb-filter-btn.is-active { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 4px 12px rgba(23, 77, 161, 0.25); }
+
+    .sb-skills-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: var(--sp-4);
+    }
+    .sb-skill-card {
+      text-align: left; padding: 14px 16px; border-radius: 14px;
+      background: #fff; border: 1.5px solid rgba(15, 31, 54, 0.08);
+      box-shadow: 0 4px 14px rgba(15, 31, 54, 0.045);
+      display: flex; flex-direction: column; gap: 6px;
+      transition: transform var(--t-fast), border-color var(--t-fast), box-shadow var(--t-fast);
+    }
+    .sb-skill-card:hover { transform: translateY(-2px); border-color: rgba(23, 77, 161, 0.36); box-shadow: 0 10px 24px rgba(23, 77, 161, 0.10); }
+    .sb-skill-card.is-active {
+      background: linear-gradient(145deg, #134699 0%, #2260c8 100%);
+      border-color: var(--accent-bright); color: #fff;
+      box-shadow: 0 12px 28px rgba(23, 77, 161, 0.30);
+    }
+    .sb-skill-top { display: flex; align-items: center; justify-content: space-between; }
+    .sb-skill-domain {
+      font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 6px;
+      background: rgba(23, 77, 161, 0.08); color: var(--accent);
+    }
+    .sb-skill-card.is-active .sb-skill-domain { background: rgba(255, 255, 255, 0.18); color: #e0f2fe; }
+    .sb-skill-dot { width: 7px; height: 7px; border-radius: 50%; background: rgba(15, 31, 54, 0.14); }
+    .sb-skill-card.is-active .sb-skill-dot { background: #7dd3fc; box-shadow: 0 0 8px #7dd3fc; }
+    .sb-skill-card strong { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+    .sb-skill-card.is-active strong { color: #fff; }
+    .sb-skill-card p { margin: 0; font-size: 12px; color: var(--ink-soft); line-height: 1.45; }
+    .sb-skill-card.is-active p { color: rgba(235, 245, 255, 0.90); }
+    .sb-skill-more { background: rgba(23, 77, 161, 0.04); border-style: dashed; cursor: default; }
+    .sb-skill-more:hover { transform: none; box-shadow: 0 4px 14px rgba(15, 31, 54, 0.045); border-color: rgba(15, 31, 54, 0.12); }
+
+    .sb-skill-live-bar {
+      display: grid; grid-template-columns: 1fr auto 1fr; gap: 14px; align-items: center;
+      padding: 16px 20px; border-radius: var(--r-md); margin-bottom: var(--sp-4);
+      background: linear-gradient(95deg, #f4f8ff 0%, #ffffff 100%);
+      border: 1.5px solid rgba(23, 77, 161, 0.22);
+    }
+    .sb-live-step { display: flex; flex-direction: column; gap: 4px; }
+    .sb-live-tag {
+      align-self: flex-start; font-size: 12px; font-weight: 800; padding: 2px 9px; border-radius: 999px;
+      background: rgba(23, 77, 161, 0.10); color: var(--accent);
+    }
+    .sb-live-step.is-out .sb-live-tag { background: var(--accent); color: #fff; }
+    .sb-live-step p { margin: 0; font-size: 13.5px; font-weight: 700; color: var(--ink); }
+    .sb-live-arrow {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--accent); color: #fff; display: flex; align-items: center; justify-content: center;
+    }
+
+    .sb-results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: var(--sp-4); }
+    .sb-result-card {
+      border-radius: 16px; overflow: hidden; background: #fff;
+      border: 1px solid rgba(15, 31, 54, 0.09); box-shadow: 0 8px 22px rgba(15, 31, 54, 0.055);
+      display: flex; flex-direction: column;
+    }
+    .sb-result-card img { width: 100%; aspect-ratio: 16 / 8.8; object-fit: contain; background: #f8fafd; display: block; }
+    .sb-result-cap { padding: 12px 16px; border-top: 1px solid rgba(15, 31, 54, 0.07); }
+    .sb-result-cap strong { display: block; font-size: 14px; font-weight: 800; color: var(--ink); }
+    .sb-result-cap span { font-size: 12px; color: var(--ink-soft); }
+
+    .sb-tech-layers {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; margin-bottom: var(--sp-4);
+    }
+    .sb-layer-card {
+      padding: 18px 20px; border-radius: var(--r-md);
+      background: #fff; border: 1px solid rgba(15, 31, 54, 0.08);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .sb-layer-head { display: flex; align-items: center; gap: 10px; }
+    .sb-layer-head strong { font-size: 17px; font-weight: 900; color: var(--ink); }
+    .sb-layer-head span { font-size: 12px; font-weight: 700; color: var(--accent); }
+    .sb-layer-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .sb-layer-chip {
+      padding: 6px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      background: var(--surface-tint); color: var(--ink); border: 1px solid rgba(23, 77, 161, 0.14);
+    }
+
+    .sb-engines-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: var(--sp-5);
+    }
+    .sb-engine-card {
+      padding: 14px 15px; border-radius: 14px;
+      background: #fff; border: 1px solid rgba(15, 31, 54, 0.08);
+      display: flex; align-items: flex-start; gap: 10px;
+    }
+    .sb-engine-num {
+      font-size: 12px; font-weight: 900; color: var(--accent);
+      padding: 2px 7px; border-radius: 6px; background: rgba(23, 77, 161, 0.09); flex-shrink: 0;
+    }
+    .sb-engine-card strong { display: block; font-size: 13.5px; font-weight: 800; color: var(--ink); margin-bottom: 3px; }
+    .sb-engine-card p { margin: 0; font-size: 12px; color: var(--ink-soft); line-height: 1.48; }
+
+    .sb-scenarios-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px;
+    }
+    .sb-sc-card {
+      border-radius: 16px; overflow: hidden; background: #fff;
+      border: 1px solid rgba(15, 31, 54, 0.09); box-shadow: 0 8px 22px rgba(15, 31, 54, 0.055);
+      display: flex; flex-direction: column;
+      transition: transform var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out);
+    }
+    .sb-sc-card:hover { transform: translateY(-3px); box-shadow: 0 14px 30px rgba(23, 77, 161, 0.12); }
+    .sb-sc-media { position: relative; aspect-ratio: 16 / 8.6; background: #0f1e38; overflow: hidden; }
+    .sb-sc-media img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .sb-sc-num {
+      position: absolute; top: 8px; left: 8px; padding: 2px 8px; border-radius: 999px;
+      background: rgba(12, 27, 51, 0.78); color: #fff; font-size: 12px; font-weight: 800;
+    }
+    .sb-sc-body { padding: 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; flex: 1; }
+    .sb-sc-body strong { font-size: 14px; font-weight: 800; color: var(--ink); }
+    .sb-sc-body p { margin: 0; font-size: 12px; color: var(--ink-soft); }
+    .sb-sc-link {
+      margin-top: 8px; align-self: flex-start;
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 5px 10px; border-radius: 999px;
+      background: rgba(23, 77, 161, 0.09); color: var(--accent);
+      font-size: 12px; font-weight: 700; transition: background var(--t-fast), color var(--t-fast);
+    }
+    .sb-sc-link:hover { background: var(--accent); color: #fff; }
+    .sb-sc-more {
+      background: linear-gradient(145deg, rgba(23, 77, 161, 0.06), rgba(56, 189, 248, 0.08));
+      border-style: dashed; border-color: rgba(23, 77, 161, 0.28);
+      justify-content: center;
+    }
+    .sb-sc-more-inner { padding: 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .sb-sc-plus {
+      width: 34px; height: 34px; border-radius: 50%; background: var(--accent); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 20px; font-weight: 700;
+    }
+    .sb-sc-more-inner strong { font-size: 14px; font-weight: 800; color: var(--accent); }
+    .sb-sc-more-inner p { margin: 0; font-size: 12px; color: var(--ink-soft); line-height: 1.5; }
+
+    .sb-service-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin-bottom: var(--sp-4); }
+    .sb-srv-card {
+      padding: 20px; border-radius: var(--r-md); background: #fff;
+      border: 1px solid rgba(15, 31, 54, 0.08); box-shadow: 0 6px 18px rgba(15, 31, 54, 0.045);
+    }
+    .sb-srv-card strong { display: block; font-size: 15.5px; font-weight: 900; color: var(--ink); margin: 8px 0 6px; }
+    .sb-srv-card p { margin: 0; font-size: 13px; color: var(--ink-soft); line-height: 1.6; }
+    .sb-commit-banner {
+      border-radius: var(--r-lg); padding: 20px 24px;
+      background: linear-gradient(105deg, #0b1f42 0%, #16448e 100%);
+      color: #fff; display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+      box-shadow: 0 18px 40px rgba(11, 31, 66, 0.24);
+    }
+    .sb-commit-tags { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .sb-commit-tag {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 8px 14px; border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12); border: 1px solid rgba(255, 255, 255, 0.22);
+      font-size: 13px; font-weight: 700; color: #fff;
+    }
+    .sb-commit-tag svg { color: #7dd3fc; }
+    .sb-commit-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+
+    /* =====================================================================
+       UNIVERSAL PRODUCT DETAIL SHEET EXTENSIONS (17 BROCHURE PRODUCTS)
+       ===================================================================== */
+    .prod-switcher-bar {
+      max-width: 1180px; margin: 10px auto 0;
+      padding-top: 10px; border-top: 1px solid rgba(15, 31, 54, 0.07);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .prod-switcher-label {
+      font-size: 12px; font-weight: 800; letter-spacing: 0.04em;
+      color: var(--accent); white-space: nowrap; flex-shrink: 0;
+      padding: 4px 10px; border-radius: 999px;
+      background: rgba(23, 77, 161, 0.08);
+    }
+    .prod-switcher-pills {
+      display: flex; align-items: center; gap: 6px;
+      overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none;
+      padding-bottom: 2px;
+    }
+    .prod-switcher-pills::-webkit-scrollbar { display: none; }
+    .prod-sw-pill {
+      padding: 5px 12px; border-radius: 999px; font-size: 12px; font-weight: 700;
+      white-space: nowrap; color: var(--ink-soft);
+      background: rgba(255, 255, 255, 0.88); border: 1px solid var(--line);
+      transition: all var(--t-fast);
+    }
+    .prod-sw-pill:hover { color: var(--accent); border-color: var(--accent); background: #fff; }
+    .prod-sw-pill.is-active {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+      box-shadow: 0 4px 12px rgba(23, 77, 161, 0.26);
+    }
+
+    .prod-steps-grid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+    }
+    .prod-step-card {
+      padding: 16px; border-radius: 14px;
+      background: rgba(255, 255, 255, 0.94); border: 1px solid rgba(15, 31, 54, 0.08);
+      display: flex; flex-direction: column; gap: 6px;
+    }
+    .prod-step-card strong { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+    .prod-step-card p { margin: 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+
+    .prod-funcs-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
+    }
+    .prod-funcs-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+    .prod-func-card {
+      padding: 20px; border-radius: var(--r-md); background: #fff;
+      border: 1px solid rgba(15, 31, 54, 0.085);
+      box-shadow: 0 8px 22px rgba(15, 31, 54, 0.05);
+      display: flex; flex-direction: column; gap: 10px;
+      transition: transform var(--t-base) var(--ease-out), box-shadow var(--t-base) var(--ease-out), border-color var(--t-fast);
+    }
+    .prod-func-card:hover {
+      transform: translateY(-2px); border-color: rgba(23, 77, 161, 0.30);
+      box-shadow: 0 14px 30px rgba(23, 77, 161, 0.11);
+    }
+    .prod-func-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .prod-func-card h3 { margin: 0; font-size: 16px; font-weight: 900; color: var(--ink); line-height: 1.3; }
+    .prod-func-card p { margin: 0; font-size: 13px; color: var(--ink-soft); line-height: 1.62; }
+
+    .prod-case-stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px;
+      margin-bottom: var(--sp-4);
+    }
+    .prod-case-stat {
+      padding: 16px 18px; border-radius: 14px;
+      background: linear-gradient(135deg, rgba(23, 77, 161, 0.08), rgba(56, 189, 248, 0.08));
+      border: 1px solid rgba(23, 77, 161, 0.16);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .prod-case-stat strong { font-size: 24px; font-weight: 900; color: var(--accent); line-height: 1.15; }
+    .prod-case-stat span { font-size: 12.5px; font-weight: 700; color: var(--ink-soft); }
+
+    .prod-case-chips {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px;
+      margin-bottom: var(--sp-4);
+    }
+    .prod-case-chip {
+      padding: 14px 16px; border-radius: 14px; background: #fff;
+      border: 1px solid rgba(15, 31, 54, 0.09);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .prod-case-chip strong { font-size: 14.5px; font-weight: 800; color: var(--ink); }
+    .prod-case-chip span { font-size: 12px; font-weight: 700; color: var(--accent); }
+
+    /* =====================================================================
+       RESPONSIVE BREAKPOINTS
+       ===================================================================== */
+    @media (max-width: 1080px) {
+      .hero-top, .why-grid, .special-grid, .service-grid, .sb-hw-grid, .sb-results-grid, .sb-tech-layers { grid-template-columns: 1fr; }
+      .sb-domains-grid, .sb-skills-grid, .sb-engines-grid, .sb-scenarios-grid, .prod-funcs-grid, .prod-steps-grid { grid-template-columns: repeat(2, 1fr) !important; }
+      .sb-service-steps { grid-template-columns: 1fr; }
+      .sb-skill-live-bar { grid-template-columns: 1fr; }
+      .sb-live-arrow { transform: rotate(90deg); justify-self: center; }
+      .custom-card { grid-template-columns: 1fr; }
+      .cases-proof-list { grid-template-columns: 1fr !important; }
+      .cases-photo-grid { grid-template-columns: repeat(2, 1fr); }
+      .variants-grid { grid-template-columns: repeat(2, 1fr); }
+      .variant-card, .variant-card:nth-child(4), .variant-card:nth-child(5) { grid-column: span 1; }
+      .variant-card:nth-child(5) { grid-column: span 2; }
+    }
+
+    @media (max-width: 860px) {
+      .brand-pill small, .hud-bottom, #drag-360-hint, #scroll-cue-wrap { display: none !important; }
+      .hud-top {
+        top: calc(10px + env(safe-area-inset-top)); left: 12px; right: 12px;
+        flex-wrap: wrap; gap: 8px;
+      }
+      .hud-right { display: contents; }
+      .brand-pill { padding: 6px 13px; font-size: 14px; order: 1; }
+      #btn-top-3d { order: 2; margin-left: auto; padding: 7px 14px; font-size: 12px; min-height: 36px; }
+      .cam-bar {
+        order: 3; width: 100%; justify-content: flex-start; padding: 3px;
+        scrollbar-width: none; -ms-overflow-style: none;
+      }
+      .cam-bar::-webkit-scrollbar { display: none; }
+      .cam-btn { padding: 7px 12px; font-size: 12px; flex-shrink: 0; }
+      body.is-story-deep .cam-bar { display: none; }
+
+      .hotspot { padding: 5px 10px 5px 7px; gap: 6px; }
+      .hotspot strong { font-size: 12px; }
+      .hotspot span { display: none; }
+
+      .focus-panel {
+        left: 10px; right: 10px; top: auto;
+        bottom: calc(10px + env(safe-area-inset-bottom));
+        width: auto; max-height: 44dvh; border-radius: 22px;
+        transform: translateY(calc(var(--box-scroll-p) * 115%));
+        opacity: calc(1 - var(--box-scroll-p) * 2.2);
+      }
+      .focus-panel.is-closed { transform: translateY(115%); opacity: 0; pointer-events: none; }
+      .panel-head { padding: 14px 14px 8px; align-items: center; }
+      .eyebrow { font-size: 12px; margin-bottom: 2px; }
+      .panel-head h2 { font-size: 16px; line-height: 1.2; }
+      .panel-head h2 br { display: none; }
+      .title-sep { display: inline; }
+      body.is-box-mode #btn-mobile-story, body.is-sb-story-mode #btn-mobile-story, body.is-prod-story-mode #btn-mobile-story { display: inline-flex; }
+
+      .panel-body { padding: 4px 12px 8px; overflow: visible; }
+      .box-switcher {
+        flex-direction: row; overflow-x: auto; gap: 8px;
+        scroll-snap-type: x mandatory; padding: 2px 2px 4px;
+        scrollbar-width: none; -webkit-overflow-scrolling: touch;
+      }
+      .box-switcher::-webkit-scrollbar { display: none; }
+      .box-card-btn {
+        flex: 0 0 116px; width: 116px; scroll-snap-align: start;
+        flex-direction: column; align-items: stretch; gap: 6px;
+        padding: 6px; border-radius: 12px;
+      }
+      .box-card-btn:hover, .box-card-btn.is-active { transform: none; }
+      .box-thumb { width: 100%; height: 54px; border-radius: 7px; }
+      .box-meta strong { font-size: 12px; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .box-indicator { display: none; }
+
+      .panel-foot { padding: 6px 12px 12px; gap: 8px; }
+      .pill-act { height: 42px; font-size: 12px; }
+
+      #box-story-scroll, #sb-story-scroll, #prod-story-scroll {
+        top: 28dvh;
+        -webkit-overflow-scrolling: touch;
+        touch-action: pan-y;
+      }
+      .story-3d-spacer { height: 72dvh; }
+      .story-sheet {
+        padding: 0 16px calc(72px + env(safe-area-inset-bottom));
+        border-radius: 24px 24px 0 0;
+      }
+      .story-subnav-wrap { margin: 0 -16px var(--sp-4); padding: 10px 16px; }
+      .live-box-pill, .prod-switcher-label { display: none; }
+      .subnav-links { width: 100%; }
+      .story-inner { gap: var(--sp-6); }
+      .glass-card { padding: 18px 16px; border-radius: 18px; }
+    }
+
+    @media (min-width: 600px) and (max-width: 860px) {
+      .box-card-btn { flex: 1 1 0; width: auto; min-width: 0; }
+      .box-meta strong { font-size: 12px; }
+    }
+
+    @media (max-width: 580px) {
+      .variants-grid, .sb-domains-grid, .sb-skills-grid, .sb-engines-grid, .sb-scenarios-grid, .prod-funcs-grid, .prod-steps-grid { grid-template-columns: 1fr !important; }
+      .sb-cap-pills { grid-template-columns: 1fr; }
+      .variant-card, .variant-card:nth-child(4), .variant-card:nth-child(5) { grid-column: span 1; }
+      .turnaround-grid { grid-template-columns: repeat(2, 1fr); }
+      .kpi-inner-frame { grid-template-columns: repeat(2, 1fr) !important; }
+      .kpi-cell { padding: 13px 6px; }
+      .kpi-cell:nth-child(n+3) { border-top: 1px solid rgba(255, 255, 255, 0.22); }
+      .kpi-num { font-size: 21px; }
+      .kpi-label { font-size: 12px; }
+      .cmp-table { font-size: 12.5px; }
+      .cmp-table th, .cmp-table td { padding: 10px 10px; }
+      .cmp-table th.th-dim { width: 72px; }
+      .custom-media img { height: 185px; }
+      .night-media img { height: 145px; }
+    }
+
+    /* Accessibility: Respect Reduced Motion */
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+      .dot::after, .cue-chev { animation: none !important; }
+      * { scroll-behavior: auto !important; }
+    }
+
+    /* === r49 Architectural UI/UX Polish: >=44px Touch Targets, Tabular Numerics, Quality Popover, 19-Product Directory === */
+    .kpi-num, .turn-num, .eyebrow, .cam-btn, .dir-code, .sb-eng-num, .srv-num {
+      font-variant-numeric: tabular-nums;
+    }
+    .cam-btn, .perf-pill, #btn-top-3d, #btn-catalog, #btn-tour, #btn-inquiry-top,
+    .pill-act, .btn, .chip, .seg-tab, .subnav-btn, .sb-filter-btn,
+    #btn-mobile-story, #scroll-cue, .dir-filter-btn, .dir-close-btn, .perf-opt-btn {
+      min-height: 44px;
+      min-width: 44px;
+    }
+    .cam-btn { padding: 0 14px; display: inline-flex; align-items: center; justify-content: center; }
+    .perf-pill { padding: 0 14px; font-size: 12px; }
+    .hud-right { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; position: relative; }
+
+    .hud-action-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 0 14px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      color: var(--ink); background: var(--glass);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255,255,255,0.94);
+      box-shadow: 0 8px 24px rgba(15, 31, 54, 0.10), inset 0 1px 0 rgba(255,255,255,0.95);
+      white-space: nowrap; transition: color var(--t-fast), border-color var(--t-fast), background var(--t-fast), transform var(--t-fast);
+    }
+    .hud-action-pill:hover { color: var(--accent); border-color: rgba(23, 77, 161, 0.35); background: rgba(255,255,255,0.96); transform: translateY(-1px); }
+    .hud-action-pill.is-active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .hud-action-pill .count-tag {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 1px 7px; border-radius: 999px; font-size: 12px; font-weight: 800;
+      background: rgba(23, 77, 161, 0.12); color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+    .hud-action-pill.is-active .count-tag { background: rgba(255,255,255,0.22); color: #fff; }
+
+    /* Quality Popover */
+    .perf-wrap { position: relative; }
+    .perf-popover {
+      position: absolute; top: calc(100% + 10px); right: 0; width: 224px; z-index: 80;
+      padding: 8px; border-radius: 16px;
+      background: rgba(255,255,255,0.94); backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+      border: 1px solid rgba(15, 31, 54, 0.10);
+      box-shadow: 0 20px 48px rgba(10, 24, 46, 0.18);
+      display: none; flex-direction: column; gap: 4px;
+    }
+    .perf-popover.is-open { display: flex; }
+    .perf-popover-head {
+      padding: 6px 10px 4px; font-size: 12px; font-weight: 800; color: var(--ink-muted); letter-spacing: 0.04em;
+    }
+    .perf-opt-btn {
+      width: 100%; text-align: left; padding: 8px 12px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      font-size: 13px; font-weight: 600; color: var(--ink);
+      transition: background var(--t-fast), color var(--t-fast);
+    }
+    .perf-opt-btn:hover { background: rgba(23, 77, 161, 0.07); }
+    .perf-opt-btn.is-active { background: rgba(23, 77, 161, 0.12); color: var(--accent); font-weight: 800; }
+    .perf-opt-sub { font-size: 12px; color: var(--ink-muted); font-weight: 500; }
+
+    /* Global 19-Product Directory Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(10, 22, 42, 0.36); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      opacity: 0; pointer-events: none; transition: opacity var(--t-base) var(--ease-out);
+    }
+    .drawer-backdrop.is-open { opacity: 1; pointer-events: auto; }
+    .catalog-drawer {
+      position: fixed; top: 16px; right: 16px; bottom: 16px; z-index: 95;
+      width: min(460px, calc(100vw - 24px));
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(28px) saturate(160%); -webkit-backdrop-filter: blur(28px) saturate(160%);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 28px 72px rgba(10, 22, 42, 0.24);
+      display: flex; flex-direction: column; overflow: hidden;
+      transform: translateX(calc(100% + 28px));
+      transition: transform 320ms var(--ease-out);
+    }
+    .catalog-drawer.is-open { transform: translateX(0); }
+    .dir-head {
+      padding: 20px 20px 14px; border-bottom: 1px solid var(--line);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    }
+    .dir-head h2 { margin: 2px 0 0; font-size: 20px; font-weight: 900; letter-spacing: -0.02em; color: var(--ink); }
+    .dir-close-btn {
+      border-radius: 999px; background: rgba(15, 31, 54, 0.06); color: var(--ink);
+      display: inline-flex; align-items: center; justify-content: center;
+      transition: background var(--t-fast);
+    }
+    .dir-close-btn:hover { background: rgba(15, 31, 54, 0.12); }
+    .dir-controls {
+      padding: 12px 20px; display: flex; flex-direction: column; gap: 10px;
+      border-bottom: 1px solid var(--line); background: rgba(238, 243, 248, 0.55);
+    }
+    .dir-filters { display: flex; flex-wrap: wrap; gap: 6px; }
+    .dir-filter-btn {
+      padding: 0 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
+      color: var(--ink-soft); background: #fff; border: 1px solid var(--line);
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+    }
+    .dir-filter-btn:hover { border-color: var(--accent); color: var(--accent); }
+    .dir-filter-btn.is-active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .dir-list {
+      flex: 1; overflow-y: auto; padding: 14px 20px 20px;
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .dir-card {
+      width: 100%; text-align: left; padding: 13px 14px; border-radius: 16px;
+      background: #fff; border: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 6px;
+      transition: border-color var(--t-fast), box-shadow var(--t-fast), transform var(--t-fast);
+    }
+    .dir-card:hover {
+      border-color: var(--accent);
+      box-shadow: 0 10px 26px rgba(23, 77, 161, 0.12);
+      transform: translateY(-1px);
+    }
+    .dir-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .dir-card-title { display: flex; align-items: center; gap: 8px; font-size: 14.5px; font-weight: 800; color: var(--ink); }
+    .dir-code {
+      font-size: 12px; font-weight: 800; color: var(--accent);
+      background: rgba(23, 77, 161, 0.09); padding: 2px 8px; border-radius: 6px;
+    }
+    .dir-zone-tag {
+      font-size: 12px; font-weight: 700; color: var(--ink-muted);
+      background: rgba(15, 31, 54, 0.05); padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+    }
+    .dir-card-desc { margin: 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.5; }
+    .dir-card-actions { display: flex; align-items: center; gap: 8px; margin-top: 2px; }
+    .dir-jump-btn {
+      min-height: 44px; padding: 0 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 5px;
+      background: rgba(23, 77, 161, 0.09); color: var(--accent);
+      transition: background var(--t-fast), color var(--t-fast);
+    }
+    .dir-jump-btn:hover { background: var(--accent); color: #fff; }
+    .dir-jump-btn.is-detail { background: rgba(15, 31, 54, 0.06); color: var(--ink); }
+    .dir-jump-btn.is-detail:hover { background: var(--ink); color: #fff; }
+
+    @media (max-width: 900px) {
+      .hud-top { top: 10px; left: 10px; right: 10px; gap: 6px; flex-wrap: wrap; }
+      .brand-pill small { display: none; }
+      .hud-right { width: 100%; justify-content: flex-end; overflow-x: auto; }
+      .catalog-drawer { top: 8px; right: 8px; bottom: 8px; width: calc(100vw - 16px); }
+    }
+
+
+    /* === r50 Director Tour Bar & 2D Architectural Leader-Line Callouts === */
+    #tour-bar {
+      position: fixed; left: 50%; bottom: 24px; z-index: 65;
+      transform: translate(-50%, 24px); opacity: 0; pointer-events: none;
+      display: flex; align-items: center; gap: 14px;
+      padding: 8px 10px 8px 18px; border-radius: 999px;
+      background: rgba(12, 27, 51, 0.88); color: #fff;
+      backdrop-filter: blur(22px); -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 18px 46px rgba(10, 22, 42, 0.34);
+      transition: opacity var(--t-base), transform 280ms var(--ease-out);
+      max-width: calc(100vw - 24px);
+    }
+    #tour-bar.is-visible { opacity: 1; pointer-events: auto; transform: translate(-50%, 0); }
+    .tour-meta { display: flex; flex-direction: column; gap: 4px; min-width: 210px; }
+    .tour-top-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 12.5px; font-weight: 700; }
+    .tour-time { font-size: 12px; color: #93c5fd; font-variant-numeric: tabular-nums; }
+    .tour-track { width: 100%; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.18); overflow: hidden; }
+    #tour-progress-fill { display: block; height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #60a5fa); transition: width 120ms linear; }
+    #btn-tour-stop {
+      min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 999px;
+      background: rgba(255,255,255,0.14); color: #fff; font-size: 12.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background var(--t-fast);
+    }
+    #btn-tour-stop:hover { background: rgba(255,255,255,0.24); }
+
+    /* 2D Projected Architectural Engineering Callouts */
+    #callout-layer {
+      position: fixed; inset: 0; z-index: 22; pointer-events: none;
+      opacity: 0; transition: opacity var(--t-base) var(--ease-out);
+    }
+    #callout-layer.is-active { opacity: 1; }
+    #callout-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+    #callout-cards { position: absolute; inset: 0; }
+    .callout-card {
+      position: absolute; top: 0; left: 0;
+      display: flex; align-items: center; gap: 9px;
+      padding: 6px 10px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.90);
+      backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(23, 77, 161, 0.24);
+      box-shadow: 0 10px 26px rgba(10, 22, 42, 0.14);
+      will-change: transform;
+    }
+    .callout-code {
+      flex-shrink: 0; width: 24px; height: 24px; border-radius: 7px;
+      background: var(--accent); color: #fff;
+      font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums;
+      display: inline-flex; align-items: center; justify-content: center;
+    }
+    .callout-copy { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+    .callout-copy strong { font-size: 12.5px; font-weight: 800; color: var(--ink); line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .callout-copy span { font-size: 12px; color: var(--ink-soft); line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+
+    /* === r52 Architectural Brand Curtain, B2B Inquiry Drawer & Reduced Motion === */
+    #brand-curtain {
+      position: fixed; inset: 0; z-index: 200;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+      padding: 24px; text-align: center;
+      background: radial-gradient(circle at 50% 35%, #f8fbff 0%, #e8eff8 68%, #dce6f3 100%);
+      transition: opacity 520ms var(--ease-out), visibility 520ms var(--ease-out);
+    }
+    #brand-curtain.is-done { opacity: 0; visibility: hidden; pointer-events: none; }
+    .curtain-mark {
+      display: inline-flex; align-items: center; gap: 10px;
+      font-size: 13px; font-weight: 800; letter-spacing: 0.16em; color: var(--accent);
+    }
+    .curtain-mark .brand-dot { width: 10px; height: 10px; }
+    .curtain-title {
+      margin: 0; font-size: clamp(24px, 3.6vw, 38px); font-weight: 900;
+      letter-spacing: -0.02em; color: var(--ink); line-height: 1.2;
+    }
+    .curtain-sub {
+      margin: 0; max-width: 520px; font-size: 14px; color: var(--ink-soft); line-height: 1.65;
+    }
+    .curtain-progress-wrap {
+      width: min(320px, 78vw); display: flex; flex-direction: column; gap: 8px; margin-top: 6px;
+    }
+    .curtain-bar-track {
+      width: 100%; height: 4px; border-radius: 999px; background: rgba(23, 77, 161, 0.14); overflow: hidden;
+    }
+    #curtain-bar-fill {
+      display: block; height: 100%; width: 18%; border-radius: 999px;
+      background: linear-gradient(90deg, #174da1, #38bdf8);
+      transition: width 260ms var(--ease-out);
+    }
+    .curtain-status {
+      display: flex; justify-content: space-between; font-size: 12px; font-weight: 700;
+      color: var(--ink-muted); font-variant-numeric: tabular-nums;
+    }
+
+    /* B2B Inquiry Primary CTA & Drawer */
+    #btn-inquiry-top {
+      background: var(--accent); color: #fff; border-color: rgba(255,255,255,0.24);
+      box-shadow: 0 8px 24px rgba(23, 77, 161, 0.30);
+    }
+    #btn-inquiry-top:hover { background: var(--accent-hover); color: #fff; }
+    .inquiry-drawer {
+      position: fixed; top: 16px; right: 16px; bottom: 16px; z-index: 98;
+      width: min(440px, calc(100vw - 24px));
+      border-radius: 24px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(28px); -webkit-backdrop-filter: blur(28px);
+      border: 1px solid rgba(255, 255, 255, 0.96);
+      box-shadow: 0 28px 72px rgba(10, 22, 42, 0.24);
+      display: flex; flex-direction: column; overflow: hidden;
+      transform: translateX(calc(100% + 28px));
+      transition: transform 320ms var(--ease-out);
+    }
+    .inquiry-drawer.is-open { transform: translateX(0); }
+    .inq-body { flex: 1; overflow-y: auto; padding: 18px 20px 22px; display: flex; flex-direction: column; gap: 14px; }
+    .inq-context-pill {
+      padding: 10px 14px; border-radius: 14px;
+      background: rgba(23, 77, 161, 0.07); border: 1px solid rgba(23, 77, 161, 0.16);
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .inq-context-pill span { font-size: 12px; font-weight: 700; color: var(--ink-muted); }
+    .inq-context-pill strong { font-size: 14px; font-weight: 800; color: var(--accent); }
+    .inq-field { display: flex; flex-direction: column; gap: 6px; }
+    .inq-field label { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+    .inq-input, .inq-select, .inq-textarea {
+      width: 100%; min-height: 44px; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid rgba(15, 31, 54, 0.16); background: #fff; color: var(--ink);
+      font: 14px/1.45 inherit; transition: border-color var(--t-fast), box-shadow var(--t-fast);
+    }
+    .inq-textarea { min-height: 82px; resize: vertical; }
+    .inq-input:focus, .inq-select:focus, .inq-textarea:focus {
+      outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(23, 77, 161, 0.14);
+    }
+    .inq-submit-btn {
+      width: 100%; min-height: 46px; border-radius: 12px;
+      background: var(--accent); color: #fff; font-size: 14px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 10px 24px rgba(23, 77, 161, 0.24);
+      transition: background var(--t-fast), transform var(--t-fast);
+    }
+    .inq-submit-btn:hover { background: var(--accent-hover); transform: translateY(-1px); }
+    .inq-success {
+      display: none; padding: 14px; border-radius: 14px;
+      background: rgba(16, 185, 129, 0.10); border: 1px solid rgba(16, 185, 129, 0.28);
+      color: #065f46; font-size: 13px; line-height: 1.55; flex-direction: column; gap: 10px;
+    }
+    .inq-success.is-visible { display: flex; }
+    .inq-copy-btn {
+      min-height: 44px; padding: 0 14px; border-radius: 10px;
+      background: #065f46; color: #fff; font-size: 12.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+    @media (max-width: 900px) {
+      .inquiry-drawer { top: 8px; right: 8px; bottom: 8px; width: calc(100vw - 16px); }
+    }
+
+  </style>
+</head>
+<body>
+  <div id="brand-curtain" role="status" aria-live="polite">
+    <div class="curtain-mark"><span class="brand-dot" aria-hidden="true"></span><span>CRCC ZHIHE · 铁建智合</span></div>
+    <h1 class="curtain-title">数字建筑 3D 旗舰展厅</h1>
+    <p class="curtain-sub">让施工现场的信息化设施，从一次性投入变成可循环利用的数字资产</p>
+    <div class="curtain-progress-wrap">
+      <div class="curtain-bar-track"><i id="curtain-bar-fill"></i></div>
+      <div class="curtain-status">
+        <span id="curtain-status-text">正在初始化扎哈流体展厅空间…</span>
+        <span id="curtain-pct">18%</span>
+      </div>
+    </div>
+  </div>
+
+  <div id="canvas-wrap" aria-label="铁建智合精细三维展厅"></div>
+
+  <header class="hud-top">
+    <div class="brand-pill">
+      <span class="brand-dot" aria-hidden="true"></span>
+      <span>铁建智合</span>
+      <small>数字建筑 3D 展厅</small>
+    </div>
+    <div class="hud-right">
+      <button type="button" id="btn-inquiry-top" class="hud-action-pill" aria-haspopup="dialog" aria-controls="inquiry-drawer">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>预约演示</span>
+      </button>
+      <button type="button" id="btn-tour" class="hud-action-pill" title="45 秒电影漫游自动导览（拖拽随时暂停）">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+        <span>漫游导览</span>
+      </button>
+      <button type="button" id="btn-catalog" class="hud-action-pill" aria-haspopup="dialog" aria-controls="catalog-drawer">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>全品目录</span>
+        <span class="count-tag">19</span>
+      </button>
+      <div class="perf-wrap">
+        <button type="button" id="perf-pill" class="perf-pill" data-tier="high" aria-haspopup="menu" aria-expanded="false" title="画质与性能设置">
+          <span class="perf-dot" aria-hidden="true"></span>
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          <span id="perf-pill-label">高画质</span>
+        </button>
+        <div id="perf-popover" class="perf-popover" role="menu" aria-label="画质档位选择">
+          <div class="perf-popover-head">渲染画质档位</div>
+          <button type="button" class="perf-opt-btn is-active" data-perf-tier="high" role="menuitemradio" aria-checked="true">
+            <span>高画质</span><span class="perf-opt-sub">旗舰光影</span>
+          </button>
+          <button type="button" class="perf-opt-btn" data-perf-tier="balanced" role="menuitemradio" aria-checked="false">
+            <span>均衡模式</span><span class="perf-opt-sub">流畅优先</span>
+          </button>
+          <button type="button" class="perf-opt-btn" data-perf-tier="eco" role="menuitemradio" aria-checked="false">
+            <span>节能模式</span><span class="perf-opt-sub">轻量省电</span>
+          </button>
+        </div>
+      </div>
+      <button type="button" id="btn-top-3d">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+        <span>返回 3D 全屏</span>
+      </button>
+      <nav class="cam-bar" aria-label="镜头机位切换">
+        <button type="button" class="cam-btn is-active" data-cam="overview">00 入口总览</button>
+        <button type="button" class="cam-btn" data-cam="box">01 右侧 BOX</button>
+        <button type="button" class="cam-btn" data-cam="table">02 左侧展台</button>
+        <button type="button" class="cam-btn" data-cam="xscreen">03 16:9 大屏</button>
+        <button type="button" class="cam-btn" data-cam="drone">04 无人机三屏</button>
+      </nav>
+    </div>
+  </header>
+
+
+  <div id="callout-layer" aria-hidden="true">
+    <svg id="callout-svg"></svg>
+    <div id="callout-cards"></div>
+  </div>
+
+  <div id="tour-bar" role="region" aria-label="电影漫游导览进度" aria-hidden="true">
+    <div class="tour-meta">
+      <div class="tour-top-row">
+        <span id="tour-chapter-title">01 天窗俯冲 · 扎哈流体展厅总览</span>
+        <span class="tour-time" id="tour-time">00:00 / 00:45</span>
+      </div>
+      <div class="tour-track"><i id="tour-progress-fill"></i></div>
+    </div>
+    <button type="button" id="btn-tour-stop">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+      <span>停止</span>
+    </button>
+  </div>
+
+  <div id="hotspots">
+    <button type="button" class="hotspot" data-anchor="drone" data-cam="drone">
+      <span class="dot" aria-hidden="true"></span>
+      <div><strong>智合·FLY（DJI Matrice）</strong><span>无人机三屏成果 + 完整画册详情</span></div>
+    </button>
+    <button type="button" class="hotspot" data-anchor="xscreen" data-cam="xscreen">
+      <span class="dot" aria-hidden="true"></span>
+      <div><strong>X平台 16:9 软件大屏</strong><span>9 项业务应用系统 + 完整画册详情</span></div>
+    </button>
+    <button type="button" class="hotspot" data-anchor="table" data-cam="table">
+      <span class="dot" aria-hidden="true"></span>
+      <div><strong>SiteBuddy &amp; 智能装备台</strong><span>AI 主机 + 7 项装备完整详情</span></div>
+    </button>
+    <button type="button" class="hotspot" data-anchor="box" data-cam="box">
+      <span class="dot" aria-hidden="true"></span>
+      <div><strong>智控中心 BOX & 大疆机场</strong><span>五态 3D 切换 + 完整画册详情</span></div>
+    </button>
+  </div>
+
+  <aside class="focus-panel is-closed" id="focus-panel">
+    <div class="panel-head">
+      <div>
+        <div class="eyebrow" id="panel-eyebrow">01 · 基础设施层</div>
+        <h2 id="panel-title">智合·BOX<br>智能模块化舱体</h2>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+        <button type="button" id="btn-mobile-story">详情</button>
+        <button type="button" class="btn" id="btn-back" style="height:30px;padding:0 11px;font-size: 12px">返回总览</button>
+      </div>
+    </div>
+    <div class="panel-body" id="panel-body"></div>
+    <div class="panel-foot" id="panel-foot"></div>
+  </aside>
+
+  <div id="asm-stage-pill" aria-live="polite">
+    <span class="asm-dot" aria-hidden="true"></span>
+    <span id="asm-stage-text">01/05 底盘与地脚就位</span>
+    <span class="asm-bar"><i id="asm-stage-bar"></i></span>
+  </div>
+
+  <div id="drag-360-hint" aria-hidden="true">
+    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 3a9 9 0 1 0 9 9"/><polyline points="16 3 21 3 21 8"/></svg>
+    <span>拖拽 360°</span>
+  </div>
+
+  <div id="scroll-cue-wrap">
+    <button type="button" id="scroll-cue">
+      <span>向下滚动 · 探索 BOX 完整详情</span>
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12l7 7 7-7"/></svg>
+    </button>
+    <span class="cue-chev" aria-hidden="true">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="6 9 12 15 18 9"/></svg>
+    </span>
+  </div>
+
+  <!-- Persistent Top-3D-Window + Redesigned 6-Section BOX Detail Sheet -->
+  <div id="box-story-scroll" aria-label="智合 BOX 完整产品详情">
+    <div class="story-3d-spacer"></div>
+    <main class="story-sheet" id="story-sheet">
+
+      <!-- Sticky Glass Sub-Navigation -->
+      <div class="story-subnav-wrap">
+        <div class="sheet-grab-bar" aria-hidden="true"></div>
+        <div class="story-subnav">
+          <button type="button" class="live-box-pill" id="subnav-live-box" title="点击返回顶部 3D 视窗并演示组装">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span id="subnav-box-name">05 智能管控中心BOX</span>
+            <em>3D 同步中</em>
+          </button>
+          <nav class="subnav-links" aria-label="BOX 详情章节导航">
+            <button type="button" class="subnav-btn is-active" data-jump="#sec-hero">核心价值</button>
+            <button type="button" class="subnav-btn" data-jump="#sec-why">优势对比</button>
+            <button type="button" class="subnav-btn" data-jump="#sec-forms">五态矩阵</button>
+            <button type="button" class="subnav-btn" data-jump="#sec-special">定制与夜景</button>
+            <button type="button" class="subnav-btn" data-jump="#sec-cases">交付案例</button>
+            <button type="button" class="subnav-btn" data-jump="#sec-service">服务保障</button>
+          </nav>
+        </div>
+      </div>
+
+      <div class="story-inner">
+
+        <!-- 01. HERO + PRODUCT LEAD + BILINGUAL 4 TRAITS + 5-COLUMN KPI BAR -->
+        <section class="story-section" id="sec-hero">
+          <div class="hero-top">
+            <div class="hero-copy">
+              <div class="sec-kicker">智合 · BOX · 数字化产品与解决方案</div>
+              <h1>让项目的信息化设施，<br>从一次性投入变成可循环利用的数字资产</h1>
+              <p class="hero-lead">BOX 提供施工现场信息化基础设施建设的全场景一体化方案。聚焦项目信息化建设投入大、标准乱、效果散的痛点，把项目基础、必要的信息化设施在工厂完成标准化、模块化、智能化集成，形成一体式可移动舱体，整体搬运到现场即插即用，支持灵活扩展，可周转复用。</p>
+            </div>
+            <div class="traits-grid" aria-label="四大核心特性">
+              <div class="trait-card">
+                <span class="trait-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+                <div><strong>高效</strong><span>EFFICIENT</span></div>
+              </div>
+              <div class="trait-card">
+                <span class="trait-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg></span>
+                <div><strong>环保</strong><span>SUSTAINABLE</span></div>
+              </div>
+              <div class="trait-card">
+                <span class="trait-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 1v3M15 1v3M9 20v3M15 20v3M20 9h3M20 14h3M1 9h3M1 14h3"/></svg></span>
+                <div><strong>智能</strong><span>INTELLIGENT</span></div>
+              </div>
+              <div class="trait-card">
+                <span class="trait-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg></span>
+                <div><strong>可循环</strong><span>REUSABLE</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-strip" aria-label="应用效果核心数据">
+            <div class="kpi-inner-frame">
+              <div class="kpi-cell"><div class="kpi-num">50%</div><div class="kpi-label">现场工期缩短</div></div>
+              <div class="kpi-cell"><div class="kpi-num">60%</div><div class="kpi-label">现场作业人员减少</div></div>
+              <div class="kpi-cell"><div class="kpi-num">14万/台</div><div class="kpi-label">硬件集采成本节约</div></div>
+              <div class="kpi-cell"><div class="kpi-num">N次</div><div class="kpi-label">跨项目周转复用</div></div>
+              <div class="kpi-cell"><div class="kpi-num">90%</div><div class="kpi-label">完工后建筑垃圾减少</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02. WHY CHOOSE BOX (FULL P23 COMPARISON + PANORAMIC CAPSULE SHOWCASE) -->
+        <section class="story-section reveal" id="sec-why">
+          <div class="sec-head">
+            <div>
+              <div class="sec-kicker">WHY CHOOSE BOX</div>
+              <h2>为什么选择 BOX？</h2>
+            </div>
+            <span class="sec-sub-pill">省心 · 省钱 · 高效 · 环保</span>
+          </div>
+
+          <div class="why-grid">
+            <div class="glass-card cmp-card">
+              <table class="cmp-table">
+                <thead>
+                  <tr>
+                    <th class="th-dim">维度</th>
+                    <th class="th-old">传统方式</th>
+                    <th class="th-new">智合 · BOX</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td class="cmp-dim">怎么建</td>
+                    <td class="cmp-old">多家厂商分别采购，土建、装修、弱电、设备多队交叉施工，现场建设耗时耗力</td>
+                    <td class="cmp-new"><div class="cmp-new-inner"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>15天从下订单到落地交付，工厂一体化预装联调，整车送达，通电通网即用</span></div></td>
+                  </tr>
+                  <tr>
+                    <td class="cmp-dim">建设效果</td>
+                    <td class="cmp-old">标准不统一，建设过程重复改造，数据难对接</td>
+                    <td class="cmp-new"><div class="cmp-new-inner"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>以一体化“太空舱”为设计理念，标准统一，性能更优；数据自动互通，无需重复对接</span></div></td>
+                  </tr>
+                  <tr>
+                    <td class="cmp-dim">用完之后</td>
+                    <td class="cmp-old">拆除报废、残值归零，一次性消耗品</td>
+                    <td class="cmp-new"><div class="cmp-new-inner"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>整体吊装转运，可跨项目复用，可循环资产，绿色环保</span></div></td>
+                  </tr>
+                  <tr>
+                    <td class="cmp-dim">谁负责</td>
+                    <td class="cmp-old">多家协调，网络、设备、系统出问题互相推诿</td>
+                    <td class="cmp-new"><div class="cmp-new-inner"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>全周期一站式服务：打包运输、现场部署、系统调试、持续运维、周转回收</span></div></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="glass-card capsule-card">
+              <div class="capsule-media">
+                <img id="img-box-hero" alt="智合 BOX 一体化太空舱全景实拍">
+                <span class="capsule-badge">一体化“太空舱”工业设计</span>
+              </div>
+              <div class="capsule-body">
+                <strong>工厂预装联调 · 通电通网即用</strong>
+                <p>将结构舱体、强弱电、算力主机、大屏与业务终端在工厂一次装配到位，减少现场多工种交叉作业，让临建标准与数字体验一步到位。</p>
+                <div class="capsule-actions">
+                  <button type="button" class="capsule-act-btn" id="btn-story-roof">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+                    <span>在顶部 3D 拆顶看内装</span>
+                  </button>
+                  <button type="button" class="capsule-act-btn" id="btn-story-asm">
+                    <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                    <span>演示原位组装</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 03. FIVE STANDARD BOX FORMS + MAIN FUNCTIONS (2-WAY 3D SYNC) -->
+        <section class="story-section reveal" id="sec-forms">
+          <div class="sec-head">
+            <div>
+              <div class="sec-kicker">MORE THAN ONE FORM · MAIN FUNCTIONS</div>
+              <h2>BOX 不止一种形态 · 五个标准场景 BOX</h2>
+            </div>
+            <span class="sec-sub-pill">点击任意舱型 · 实时切换顶部 3D 模型</span>
+          </div>
+
+          <div class="where-strip" aria-label="适用施工场景">
+            <span class="where-label">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>哪里需要 BOX？</span>
+            </span>
+            <span class="where-tag">新建项目临建</span>
+            <span class="where-tag">施工现场信息化建设</span>
+            <span class="where-tag">封闭施工现场</span>
+            <span class="where-tag">拌和站</span>
+            <span class="where-tag">重难点工程工点</span>
+          </div>
+
+          <div class="variants-grid" id="story-variants-grid"></div>
+        </section>
+
+        <!-- 04. DUAL SHOWCASE: CUSTOMIZED CONTROL CENTER BOX + NIGHT LUMINOUS MODE -->
+        <section class="story-section reveal" id="sec-special">
+          <div class="sec-head">
+            <div>
+              <div class="sec-kicker">CUSTOMIZATION &amp; LUMINOUS DESIGN</div>
+              <h2>靶向定制能力与夜间流光美学</h2>
+            </div>
+            <span class="sec-sub-pill">支持扩展定制 · 日夜颜值品质双在线</span>
+          </div>
+
+          <div class="special-grid">
+            <article class="custom-card">
+              <div class="custom-copy">
+                <span class="custom-eyebrow">CUSTOMIZED CONTROL CENTER BOX</span>
+                <h3>定制版智控中心 BOX</h3>
+                <span class="custom-badge">
+                  <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                  <span>支持靶向定制</span>
+                </span>
+                <p>定制化中大型智控中心（适用于重难点工程工点、一般工点、拌和站、钢筋加工厂等场景），支持靶向定制，可根据项目实际需求微调配置、扩展定制。</p>
+              </div>
+              <div class="custom-media">
+                <img id="img-box-custom" alt="定制版智控中心 BOX 实景图">
+              </div>
+            </article>
+
+            <article class="night-card">
+              <div class="night-head">
+                <div>
+                  <span class="custom-eyebrow" style="color:#7dd3fc">NIGHT LUMINOUS MODE</span>
+                  <h3>夜间模式 · 颜值品质双在线</h3>
+                  <p>蓝白流光轮廓灯带与通透弧形幕墙联动，夜间工点更具科技地标质感。</p>
+                </div>
+              </div>
+              <div class="night-media">
+                <img id="img-box-night" alt="智合 BOX 夜间流光模式实拍">
+              </div>
+              <button type="button" class="night-toggle-btn" id="btn-try-night" aria-pressed="false">
+                <svg class="ico" id="night-btn-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                <span id="night-btn-text">在顶部 3D 开启夜间流光模式</span>
+              </button>
+            </article>
+          </div>
+        </section>
+
+        <!-- 05. PROJECT DELIVERY CASES (3 PROOF POINTS + 4 REAL CASE PHOTOS) -->
+        <section class="story-section reveal" id="sec-cases">
+          <div class="sec-head">
+            <div>
+              <div class="sec-kicker">PROJECT CASES</div>
+              <h2>项目交付案例</h2>
+            </div>
+            <span class="sec-sub-pill">多领域验证 · 海内外快速落地</span>
+          </div>
+
+          <div class="glass-card">
+            <div class="cases-proof-list">
+              <div class="proof-item">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>覆盖铁路、公路、市政、房建等多类施工场景</span>
+              </div>
+              <div class="proof-item">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>成功应用于海外项目，临建条件受限项目也可快速完成信息化部署</span>
+              </div>
+              <div class="proof-item">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>首台 BOX 即将进入周转阶段，实现循环利用的价值延续</span>
+              </div>
+            </div>
+            <div class="cases-photo-grid" id="story-cases-grid"></div>
+          </div>
+        </section>
+
+        <!-- 06. SERVICE GUARANTEE (01-04 REAL PHOTO TURNAROUND + 6 COMMITMENTS) -->
+        <section class="story-section reveal" id="sec-service">
+          <div class="sec-head">
+            <div>
+              <div class="sec-kicker">SERVICE GUARANTEE</div>
+              <h2>服务保障与全生命周期周转闭环</h2>
+            </div>
+            <span class="sec-sub-pill">从交付到跨项目二次周转 · 一站式托底</span>
+          </div>
+
+          <div class="service-grid">
+            <div class="glass-card">
+              <div class="turnaround-grid" id="story-service-grid"></div>
+            </div>
+
+            <div class="commit-card">
+              <div class="commit-head">
+                <h3>六大标准服务承诺</h3>
+                <p>专职交付与运维团队全程负责，消除多方协调内耗</p>
+              </div>
+              <div class="commit-grid">
+                <div class="commit-pill"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>15天交付</span></div>
+                <div class="commit-pill"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>上门实施</span></div>
+                <div class="commit-pill"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>驻场培训</span></div>
+                <div class="commit-pill"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>运维保障</span></div>
+                <div class="commit-pill"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>快速响应</span></div>
+                <div class="commit-pill"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg><span>全生命周期服务</span></div>
+              </div>
+              <button type="button" class="commit-foot-btn" id="btn-bottom-return-3d">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                <span>回到顶部 3D 展厅 · 自由切换五态舱体</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Persistent Top-3D-Window + 6-Section SiteBuddy Detail Sheet (P37-P39) -->
+  <div id="sb-story-scroll" aria-label="智合·搭子 SiteBuddy 完整产品详情">
+    <div class="story-3d-spacer"></div>
+    <main class="story-sheet" id="sb-story-sheet">
+
+      <!-- Sticky Glass Sub-Navigation -->
+      <div class="story-subnav-wrap">
+        <div class="sheet-grab-bar" aria-hidden="true"></div>
+        <div class="story-subnav">
+          <button type="button" class="live-box-pill" id="subnav-live-sb" title="点击返回顶部 3D 视窗并重置微距视角">
+            <span class="live-dot" aria-hidden="true"></span>
+            <span>智合·搭子 SiteBuddy</span>
+            <em>3D 同步中</em>
+          </button>
+          <nav class="subnav-links" aria-label="SiteBuddy 详情章节导航">
+            <button type="button" class="subnav-btn is-active" data-jump="#sb-hero">核心价值</button>
+            <button type="button" class="subnav-btn" data-jump="#sb-why">优势对比</button>
+            <button type="button" class="subnav-btn" data-jump="#sb-hw">硬件与终端</button>
+            <button type="button" class="subnav-btn" data-jump="#sb-skills">技能与效果</button>
+            <button type="button" class="subnav-btn" data-jump="#sb-tech">技术与场景</button>
+            <button type="button" class="subnav-btn" data-jump="#sb-service">服务保障</button>
+          </nav>
+        </div>
+      </div>
+
+      <div class="story-inner">
+
+        <!-- 01. HERO + 4 TRAITS + 5-COLUMN KPI STRIP (P37) -->
+        <section class="story-section" id="sb-hero">
+          <div class="hero-top">
+            <div class="hero-copy">
+              <div class="sec-kicker">智能赋能层 · AI+智合 · 搭子 SiteBuddy</div>
+              <h1>从回答问题到 AI 执行，<br>让施工现场拥有专属 AI 大脑</h1>
+              <p class="hero-lead">SiteBuddy 是面向施工行业打造的企业级一站式 AI 办公客户端，辅助一线日常工作效率提升，是现场人员手边的 AI 助手。打造工程人的 AI 世界，把施工管理经验，通过 AI 变成一线人员可以直接使用的能力。</p>
+            </div>
+            <div class="traits-grid" aria-label="四大核心特性">
+              <div class="trait-card">
+                <span class="trait-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg></span>
+                <div><strong>零门槛</strong><span>ZERO BARRIER</span></div>
+              </div>
+              <div class="trait-card">
+                <span class="trait-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg></span>
+                <div><strong>高安全</strong><span>HIGH SECURITY</span></div>
+              </div>
+              <div class="trait-card">
+                <span class="trait-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg></span>
+                <div><strong>懂工程</strong><span>DOMAIN NATIVE</span></div>
+              </div>
+              <div class="trait-card">
+                <span class="trait-ico" aria-hidden="true"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg></span>
+                <div><strong>会沉淀</strong><span>KNOWLEDGE ASSET</span></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="kpi-strip" aria-label="SiteBuddy 核心指标">
+            <div class="kpi-inner-frame">
+              <div class="kpi-cell"><div class="kpi-num">1 台</div><div class="kpi-label">接入局域网即插即用</div></div>
+              <div class="kpi-cell"><div class="kpi-num">0 外流</div><div class="kpi-label">数据不出项目现场</div></div>
+              <div class="kpi-cell"><div class="kpi-num">4 大领域</div><div class="kpi-label">现场/经营/安全/办公</div></div>
+              <div class="kpi-cell"><div class="kpi-num">12+ 技能</div><div class="kpi-label">内置工程业务即装即用</div></div>
+              <div class="kpi-cell"><div class="kpi-num">7 大场景</div><div class="kpi-label">AI+施工全链路赋能</div></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 02. WHERE IT'S NEEDED + WHY CHOOSE SITEBUDDY (P37) -->
+        <section class="story-section reveal" id="sb-why">
+          <div class="sec-head">
+            <div>
+              <div class="sec-kicker">WHERE IT'S NEEDED &amp; WHY CHOOSE</div>
+              <h2>哪里需要 SiteBuddy？为什么选择它？</h2>
+            </div>
+            <span class="sec-sub-pill">说大白话下达任务 · 数据不出场 · 服务器拎包即迁</span>
+          </div>
+
+          <div class="where-strip" aria-label="高频业务需求">
+            <span class="where-label">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>高频工程任务</span>
+            </span>
+            <span class="where-tag">工程施工算量</span>
+            <span class="where-tag">合同审查</span>
+            <span class="where-tag">安全隐患排查</span>
+            <span class="where-tag">会议纪要</span>
+            <span class="where-tag">施工日志</span>
+          </div>
+
+          <div class="sb-domains-grid" id="sb-domains-grid"></div>
+
+          <div class="glass-card cmp-card">
+            <table class="cmp-table">
+              <thead>
+                <tr>
+                  <th class="th-dim">对比维度</th>
+                  <th class="th-old">传统方式</th>
+                  <th class="th-new">智合 · SiteBuddy</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td class="cmp-dim">怎么用</td>
+                  <td class="cmp-old">安装复杂、配置繁琐，依赖公网，一线人员上手门槛高</td>
+                  <td class="cmp-new"><div class="cmp-new-inner"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>一台设备接入项目局域网，说大白话即可下达任务，自动拆解执行</span></div></td>
+                </tr>
+                <tr>
+                  <td class="cmp-dim">安全吗</td>
+                  <td class="cmp-old">资料上传公网，项目数据外流风险高，难以满足合规要求</td>
+                  <td class="cmp-new"><div class="cmp-new-inner"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>数据不出项目现场，边缘算力 + 白名单 + 密钥隔离，全链路合规</span></div></td>
+                </tr>
+                <tr>
+                  <td class="cmp-dim">懂行吗</td>
+                  <td class="cmp-old">通用能力与工程业务脱节，需要自己写提示词、反复调试</td>
+                  <td class="cmp-new"><div class="cmp-new-inner"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>内置施工方案编制、工程算量、合同审查等业务技能，即装即用</span></div></td>
+                </tr>
+                <tr>
+                  <td class="cmp-dim">用完之后</td>
+                  <td class="cmp-old">项目结束数据清空，经验随人走，新项目又从零开始</td>
+                  <td class="cmp-new"><div class="cmp-new-inner"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>知识沉淀至本地私有知识库，服务器拎包即迁，经验越用越厚</span></div></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- 03. EDGE COMPUTING CENTER + POCKET & HUB TERMINALS (P38) -->
+        <section class="story-section reveal" id="sb-hw">
+          <div class="sec-head">
+            <div>
+              <div class="sec-kicker">KEY FUNCTIONS · HARDWARE &amp; TERMINALS</div>
+              <h2>边缘算力中心与双形态终端</h2>
+            </div>
+            <span class="sec-sub-pill">可实时触发顶部 3D 双仓结构拆解</span>
+          </div>
+
+          <div class="sb-hw-grid">
+            <article class="sb-edge-card">
+              <div>
+                <span class="custom-eyebrow" style="color:#93c5fd">EDGE COMPUTING CENTER · 162×325×226 MM</span>
+                <h3>智合·SiteBuddy 边缘算力中心</h3>
+                <p>整机可在项目部独立部署，阳极氧化铝镁合金冲孔机箱与胡桃木双仓架构，内置本地知识库、项目数据沙箱与 AI 智能体调度能力，项目结束服务器拎包即迁，即装即用。</p>
+              </div>
+              <div class="sb-cap-pills">
+                <div class="sb-cap-pill"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg><span>本地私有知识库</span></div>
+                <div class="sb-cap-pill"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>项目数据沙箱隔离</span></div>
+                <div class="sb-cap-pill"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg><span>本地部署 MCP 扩展</span></div>
+                <div class="sb-cap-pill"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg><span>AI 智能体调度能力</span></div>
+              </div>
+              <button type="button" class="night-toggle-btn" id="btn-sb-story-explode" aria-pressed="false">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+                <span id="sb-explode-btn-text">在顶部 3D 爆炸拆解主机架构</span>
+              </button>
+            </article>
+
+            <div class="sb-terminals-stack">
+              <article class="sb-term-card">
+                <span class="sb-term-badge">个人终端 · POCKET</span>
+                <h3>SiteBuddy Pocket</h3>
+                <div class="sb-term-tagline">随行版，装我的知识</div>
+                <p>面向工程人员个人随身办公，沉淀个人施工经验、常用规范与文档模板，随时随地辅助一线高效作业。</p>
+              </article>
+              <article class="sb-term-card">
+                <span class="sb-term-badge">项目团队终端 · HUB</span>
+                <h3>SiteBuddy Hub</h3>
+                <div class="sb-term-tagline">巢枢版，装我们的知识</div>
+                <p>面向项目部局域网多人协同，统一承载项目私有知识库、算力调度与权限管控，实现团队经验资产化沉淀。</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- 04. 12 ENGINEERING SKILLS + TYPICAL RESULTS (P38) -->
+        <section class="story-section reveal" id="sb-skills">
+          <div class="sec-head">
+            <div>
+              <div class="sec-kicker">12 ENGINEERING SKILLS &amp; RESULTS</div>
+              <h2>四大业务领域 × 12 项工程技能与应用效果</h2>
+            </div>
+            <span class="sec-sub-pill">点击任意技能 · 实时联动顶部展台 3D 屏幕</span>
+          </div>
+
+          <div class="sb-filter-bar" id="sb-domain-tabs" role="tablist" aria-label="按业务领域筛选技能">
+            <button type="button" class="sb-filter-btn is-active" data-sb-domain="all">全部 12 项技能</button>
+            <button type="button" class="sb-filter-btn" data-sb-domain="site">施工现场</button>
+            <button type="button" class="sb-filter-btn" data-sb-domain="safety">安全管理</button>
+            <button type="button" class="sb-filter-btn" data-sb-domain="bid">经营投标</button>
+            <button type="button" class="sb-filter-btn" data-sb-domain="office">日常办公</button>
+          </div>
+
+          <div class="sb-skills-grid" id="sb-skills-grid"></div>
+          <div class="sb-skill-live-bar" id="sb-skill-live-bar" aria-live="polite"></div>
+
+          <div class="glass-card">
+            <div class="sb-results-grid">
+              <div class="sb-result-card">
+                <img id="img-sb-ocr" alt="图片文字提取结构化识别实景" loading="lazy">
+                <div class="sb-result-cap">
+                  <strong>图片文字提取</strong>
+                  <span>精准去除印章干扰，自动提取标题、表格与段落结构化输出</span>
+                </div>
+              </div>
+              <div class="sb-result-card">
+                <img id="img-sb-media" alt="视频音频分析与文档自动生成实景" loading="lazy">
+                <div class="sb-result-cap">
+                  <strong>视频/音频分析，文档自动生成</strong>
+                  <span>自动核对现场照片与签到名单，一键闭环生成标准 Word/表格/PPT</span>
+                </div>
+              </div>
+            </div>
+            <div class="cases-proof-list" style="margin-bottom:0">
+              <div class="proof-item">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>一句话下达任务，系统自动拆解，一线人员零门槛用上 AI，支持文档、表格、PPT 等多种任务</span>
+              </div>
+              <div class="proof-item">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>数据不出项目现场，边缘算力与沙箱隔离双重安全保障</span>
+              </div>
+              <div class="proof-item">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span>项目结束，知识沉淀至本地私有知识库，服务器拎包即迁</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 05. AI IN PRACTICE + 7 SITE SCENARIOS (P39) -->
+        <section class="story-section reveal" id="sb-tech">
+          <div class="sec-head">
+            <div>
+              <div class="sec-kicker">AI IN PRACTICE · 7 SITE SCENARIOS</div>
+              <h2>看得到 · 听懂 · 会干活 —— AI+施工七大业务场景</h2>
+            </div>
+            <span class="sec-sub-pill">8 大核心技术引擎支撑 · 7 大现场场景实景落地</span>
+          </div>
+
+          <div class="sb-tech-layers">
+            <div class="sb-layer-card">
+              <div class="sb-layer-head"><strong>看得到</strong><span>多模态视觉感知</span></div>
+              <div class="sb-layer-chips">
+                <span class="sb-layer-chip">图像分类</span>
+                <span class="sb-layer-chip">图像检测</span>
+                <span class="sb-layer-chip">文字识别</span>
+              </div>
+            </div>
+            <div class="sb-layer-card">
+              <div class="sb-layer-head"><strong>听懂</strong><span>自然语音与工程语义</span></div>
+              <div class="sb-layer-chips">
+                <span class="sb-layer-chip">语音识别</span>
+                <span class="sb-layer-chip">语义处理</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sb-engines-grid" id="sb-engines-grid" aria-label="会干活八大核心引擎"></div>
+          <div class="sb-scenarios-grid" id="sb-scenarios-grid" aria-label="AI+施工七大业务场景"></div>
+        </section>
+
+        <!-- 06. SERVICE GUARANTEE & COMMITMENTS (P38) -->
+        <section class="story-section reveal" id="sb-service">
+          <div class="sec-head">
+            <div>
+              <div class="sec-kicker">SERVICE GUARANTEE</div>
+              <h2>全周期服务保障与快速部署</h2>
+            </div>
+            <span class="sec-sub-pill">咨询 · 定制研发 · 实施培训 · 持续运维</span>
+          </div>
+
+          <div class="sb-service-steps">
+            <article class="sb-srv-card">
+              <span class="turn-num">01</span>
+              <strong>全方位一站式服务</strong>
+              <p>提供咨询、产品、定制化研发、实施、培训、运维等全方位一站式服务。</p>
+            </article>
+            <article class="sb-srv-card">
+              <span class="turn-num">02</span>
+              <strong>快速部署</strong>
+              <p>一台设备接入项目局域网即可使用，内置技能模板即装即用。</p>
+            </article>
+            <article class="sb-srv-card">
+              <span class="turn-num">03</span>
+              <strong>运维保障</strong>
+              <p>专业运维团队，提供设备维护、知识库更新与技能升级服务。</p>
+            </article>
+          </div>
+
+          <div class="sb-commit-banner">
+            <div class="sb-commit-tags">
+              <span class="sb-commit-tag"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>快速部署</span>
+              <span class="sb-commit-tag"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>上门实施</span>
+              <span class="sb-commit-tag"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>驻场培训</span>
+              <span class="sb-commit-tag"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>运维保障</span>
+              <span class="sb-commit-tag"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="20 6 9 17 4 12"/></svg>快速响应</span>
+            </div>
+            <div class="sb-commit-actions">
+              <button type="button" class="commit-foot-btn" id="btn-sb-bottom-return-3d" style="width:auto;padding:0 18px">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+                <span>回到顶部 3D 展台</span>
+              </button>
+              <button type="button" class="commit-foot-btn" data-cam="box" style="width:auto;padding:0 18px;background:rgba(255,255,255,0.14);color:#fff;border:1px solid rgba(255,255,255,0.28)">
+                <span>切换至 BOX 展区 →</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+  </div>
+
+  <!-- Persistent Top-3D-Window + Universal Detail Sheet for All 17 Independent Brochure Products -->
+  <div id="prod-story-scroll" aria-label="铁建智合独立产品完整详情">
+    <div class="story-3d-spacer"></div>
+    <main class="story-sheet" id="prod-story-sheet"></main>
+  </div>
+
+
+  <!-- Global 19-Product Directory Drawer (r49) -->
+  <div id="catalog-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside id="catalog-drawer" class="catalog-drawer" role="dialog" aria-modal="true" aria-labelledby="catalog-drawer-title" aria-hidden="true">
+    <div class="dir-head">
+      <div>
+        <div class="eyebrow">GLOBAL DIRECTORY · 19 PRODUCTS</div>
+        <h2 id="catalog-drawer-title">铁建智合 · 19 品全景索引</h2>
+      </div>
+      <button type="button" id="btn-catalog-close" class="dir-close-btn" aria-label="关闭全品目录">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <div class="dir-controls">
+      <div class="dir-filters" id="dir-filters" role="tablist" aria-label="按业务场景筛选产品">
+        <button type="button" class="dir-filter-btn is-active" data-dir-cat="all">全部 19</button>
+        <button type="button" class="dir-filter-btn" data-dir-cat="temp">临建</button>
+        <button type="button" class="dir-filter-btn" data-dir-cat="site">现场</button>
+        <button type="button" class="dir-filter-btn" data-dir-cat="safety">安全</button>
+        <button type="button" class="dir-filter-btn" data-dir-cat="hardware">装备</button>
+        <button type="button" class="dir-filter-btn" data-dir-cat="ai">AI</button>
+      </div>
+    </div>
+    <div class="dir-list" id="dir-list"></div>
+  </aside>
+
+
+  <!-- Contextual B2B Demo / Quote Inquiry Drawer (r52) -->
+  <div id="inquiry-backdrop" class="drawer-backdrop" aria-hidden="true"></div>
+  <aside id="inquiry-drawer" class="inquiry-drawer" role="dialog" aria-modal="true" aria-labelledby="inquiry-drawer-title" aria-hidden="true">
+    <div class="dir-head">
+      <div>
+        <div class="eyebrow">ENTERPRISE DEMO &amp; QUOTE</div>
+        <h2 id="inquiry-drawer-title">预约演示与方案报价</h2>
+      </div>
+      <button type="button" id="btn-inquiry-close" class="dir-close-btn" aria-label="关闭咨询面板">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      </button>
+    </div>
+    <form class="inq-body" id="inquiry-form" novalidate>
+      <div class="inq-context-pill">
+        <span>当前自动绑定展品</span>
+        <strong id="inq-active-product">铁建智合 · 全系 19 品综合方案</strong>
+      </div>
+      <div class="inq-field">
+        <label for="inq-type">需求类型</label>
+        <select id="inq-type" class="inq-select">
+          <option value="预约线上 / 现场三维演示">预约线上 / 现场三维演示</option>
+          <option value="获取产品配置清单与报价">获取产品配置清单与报价</option>
+          <option value="项目工点靶向定制咨询">项目工点靶向定制咨询</option>
+        </select>
+      </div>
+      <div class="inq-field">
+        <label for="inq-org">项目部 / 单位名称 *</label>
+        <input id="inq-org" class="inq-input" type="text" required placeholder="例如：中铁某局 ×× 铁路项目经理部">
+      </div>
+      <div class="inq-field">
+        <label for="inq-name">联系人姓名 *</label>
+        <input id="inq-name" class="inq-input" type="text" required placeholder="请输入您的姓名">
+      </div>
+      <div class="inq-field">
+        <label for="inq-phone">联系电话 / 微信 *</label>
+        <input id="inq-phone" class="inq-input" type="tel" required placeholder="请输入 11 位手机号或微信号">
+      </div>
+      <div class="inq-field">
+        <label for="inq-note">项目概况与补充需求（选填）</label>
+        <textarea id="inq-note" class="inq-textarea" placeholder="例如：工点数量、计划进场时间、需要联动的 BOX 舱型或软件模块"></textarea>
+      </div>
+      <button type="submit" class="inq-submit-btn">生成需求单并预约对接</button>
+      <div class="inq-success" id="inq-success" role="status" aria-live="polite">
+        <div id="inq-success-msg">已生成您的专属方案咨询单，项目顾问将按所选产品配置为您准备演示与报价。</div>
+        <button type="button" class="inq-copy-btn" id="btn-inq-copy">一键复制需求摘要</button>
+      </div>
+    </form>
+  </aside>
+
+  <div class="hud-bottom" id="hud-bottom">正在准备铁建智合数字建筑三维展厅…</div>
+
+  <script src="./app.js" defer></script>
+</body>
+</html>
